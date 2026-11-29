@@ -10,7 +10,7 @@ Apañao resuelve la fricción logística y económica a la que se enfrentan los 
 - Aarón Gallardo Cantó, @aaron050223, DataBase Manager
 - África del Carmen Galindo Sánchez, @afriiiprogramacion, Frontend Lead
 - Antonio Manuel Pérez Gómez, @apergom, QA y despliegue
-- Pablo Sanz Aznar, @pablitoclavito04, Frontend
+  
 
 ## STACK
 MongoDB, Express, React, Node.js
