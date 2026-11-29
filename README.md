@@ -1,24 +1,23 @@
-# Equipo [Apañao]
+# Apañao Team
 
-## Integrantes
-- Antonio López Gautier — *Backend Leader*
-- Aarón Gallardo Cantó — *DataBase Manager*
-- África del Carmen Galindo Sánchez — *Frontend*
-- Antonio Manuel Pérez Gómez — *QA y Despliegue*
+Apañao es una app fullstack diseñada para hacer la vida más sencilla a los estudiantes y jóvenes acabados de independizar.
 
-## Stack Tecnológico
-El proyecto **Apañao** está desarrollado utilizando el stack **MERN**:
+# El problema por el cual hemos creado Apañao:
+Apañao resuelve la fricción logística y económica a la que se enfrentan los estudiantes y las personas que viven solas al gestionar su alimentación diaria, atacando cuatro problemas clave: la fatiga de decisiones al no saber qué cocinar, el desperdicio de alimentos y dinero por un mal control de la despensa, las compras en el supermercado desestructuradas y repetitivas, y la complejidad de gestionar alergias y restricciones dietéticas de forma segura.
 
-- **MongoDB**: Base de datos NoSQL para almacenar toda la información de la aplicación.
-- **Express.js**: Framework para Node.js que permite crear la API REST de forma sencilla y escalable.
-- **React**: Biblioteca para construir interfaces de usuario interactivas y reactivas.
-- **Node.js**: Entorno de ejecución para JavaScript en el servidor.
+## El equipo
+- Antonio López Gautier, @nenooodev, Backend Lead
+- Aarón Gallardo Cantó, @aaron050223, DataBase Manager
+- África del Carmen Galindo Sánchez, @afriiiprogramacion, Frontend Lead
+- Antonio Manuel Pérez Gómez, @apergom, QA y despliegue
+- Pablo Sanz Aznar, @pablitoclavito04, Frontend
 
-## Cómo arrancar el proyecto
-*Por rellenar próximamente.* 
+## STACK
+MongoDB, Express, React, Node.js
 
-## Propuesta
-[Ver documento de propuesta](./docs/propuesta/01-problema.md)
-
-## Tablero
-https://github.com/users/nenooodev/projects/4
+## Como arrancarlo
+Próximamente
+## Enlaces
+- Tablero: https://github.com/users/nenooodev/projects/4
+- Contrato de equipo: [docs/contrato.md](docs/contrato.md)
+- Propuesta: [docs/PROPUESTA.md](docs/PROPUESTA.md)
