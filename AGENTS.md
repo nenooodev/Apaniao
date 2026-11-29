@@ -40,10 +40,11 @@ antes de diseñar, implementar, dividir trabajo en issues o depurar en este proy
 Si no puedes cargarla, avisa al estudio y espera a que esté disponible antes de continuar con esa tarea.
 ```
 
-- Carga la skill `mongodb-schema-design` (`.opencode/skills/mongodb-schema-design/`) cuando
+- Carga la skill `mongodb-schema-design` (`.opencode/skills/mongodb-schema-design/SKILL.md`) cuando
   diseñes modelos de datos o decidas entre *embed* y *referencia*.
-- Carga la skill `security-best-practices` cuando toques entradas de usuario,
-  autenticación, permisos o datos.
+- Carga la skill `security-best-practices` (`.opencode/skills/security-best-practices/SKILL.md`) cuando
+  toques entradas de usuario, autenticación, permisos o datos, o si se pide una revisión o
+  código seguro por defecto.
 
 ## Flujo DAWFS
 
