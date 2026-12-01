@@ -37,7 +37,7 @@ describe('GET /api/health', () => {
     const res = await request(app).get('/api/health');
 
     expect(res.status).toBe(503);
-    expect(res.body).toEqual({ status: 'error', db: 'down' });
+    expect(res.body).toEqual({ status: 'degraded', db: 'down' });
   });
 
   it('responde 503 con db down cuando el ping a MongoDB falla', async () => {
@@ -47,6 +47,6 @@ describe('GET /api/health', () => {
     const res = await request(app).get('/api/health');
 
     expect(res.status).toBe(503);
-    expect(res.body).toEqual({ status: 'error', db: 'down' });
+    expect(res.body).toEqual({ status: 'degraded', db: 'down' });
   });
 });

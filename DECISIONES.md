@@ -1,0 +1,15 @@
+# Decisiones
+
+Registro de decisiones con consecuencias del proyecto (método DAWFS).
+
+## 2026-12-01 · #health-503 · Estado degradado de la API
+
+El estudio eligió (1) mantener el `ping` real a MongoDB (`mongoose.connection.db.command({ ping: 1 })`) además de comprobar `readyState === 1` en `/api/health`, porque `readyState` solo refleja el último estado en memoria por Mongoose y el ping detecta al instante una base caída en caliente, sin falsos positivos; y (2) que el servidor arranque aunque MongoDB esté caído al inicio (registrando el error en consola, sin `process.exit(1)`, y con reintento de conexión), para poder demostrar el HTTP 503 de punta a punta con Express levantado y MongoDB parado, tanto en caída en caliente como en arranque sin base.
+
+Ayuda de la IA: revisó `server/src/` y encontró que el cuerpo 503 usaba `"error"` en lugar de `"degraded"` y que el arranque abortaba con `process.exit(1)`, haciendo inalcanzable el estado 503.
+
+## 2026-12-01 · #162 vs #163 · Tests de la portada
+
+El estudio eligió **borrar `client/src/App.test.jsx`** (traído por el PR #162 de la rama `feature/4-cliente`) y conservar `client/test/health.test.jsx`, porque los tests de #162 afirman el contrato antiguo (`status: 'error'`) y literales con punto final que no coinciden con el cuerpo `degraded` que devuelve el servidor actualmente ni con los literales exactos del criterio de La Cata. En la fusión de `develop` también se conservó el `App.jsx` de la rama `#5` (que renderiza `Home` y compara por código HTTP) frente al de #162, por el mismo motivo.
+
+Ayuda de la IA: detectó los 8 conflictos de fusión y la divergencia semántica entre el `App.jsx` de #162 y el contrato actual de `/api/health`.
