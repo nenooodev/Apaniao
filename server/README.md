@@ -94,6 +94,6 @@ La API se organiza por recursos bajo el prefijo `/api/v1`:
 
 ```bash
 npm install     # Instala dependencias
-npm run dev     # Entorno de desarrollo (nodemon)
+npm run dev     # Entorno de desarrollo (node --watch)
 npm start       # Arranca el servidor en producción
 ```
