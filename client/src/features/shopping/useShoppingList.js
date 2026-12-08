@@ -1,26 +1,34 @@
 import { useState } from 'react';
+import { DEFAULT_CATEGORY } from './shoppingData.js';
 
-// Datos de ejemplo para revisar la pantalla sin API.
-// Antonio sustituirá este estado local por las llamadas a /api/v1/shopping-lists.
-const PRODUCTOS_INICIALES = [
-  { id: 'demo-1', name: 'Leche entera', quantity: 2, bought: false },
-  { id: 'demo-2', name: 'Pan de molde', quantity: 1, bought: true },
-  { id: 'demo-3', name: 'Tomates', quantity: 6, bought: false }
-];
+let nextId = 1;
 
-let siguienteId = 4;
-
+/**
+ * Estado local de la lista de la compra.
+ * Antonio sustituirá el interior de estas funciones por las llamadas
+ * a /api/v1/shopping-lists. La pantalla no necesita cambiar.
+ *
+ * Producto: { id, name, quantity, note, category, bought }
+ */
 export function useShoppingList() {
-  const [products, setProducts] = useState(PRODUCTOS_INICIALES);
+  const [products, setProducts] = useState([]);
 
-  function addProduct({ name, quantity }) {
+  function addProduct({
+    name,
+    quantity = '1 ud',
+    note = '',
+    category = DEFAULT_CATEGORY
+  }) {
     const product = {
-      id: `demo-${siguienteId}`,
+      id: `local-${nextId}`,
       name,
       quantity,
+      note,
+      category,
       bought: false
     };
-    siguienteId += 1;
+
+    nextId += 1;
     setProducts((current) => [...current, product]);
   }
 

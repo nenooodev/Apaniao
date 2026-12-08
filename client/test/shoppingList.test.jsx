@@ -10,99 +10,117 @@ import ShoppingListPage from '../src/pages/ShoppingList.jsx';
 
 afterEach(cleanup);
 
-function addProduct(name, quantity = '1') {
+function openSheet() {
+  fireEvent.click(screen.getByRole('button', { name: 'Añadir' }));
+}
+
+function addProduct(name, quantity = '') {
+  openSheet();
   fireEvent.change(screen.getByLabelText('Producto'), {
     target: { value: name }
   });
   fireEvent.change(screen.getByLabelText('Cantidad'), {
     target: { value: quantity }
   });
-  fireEvent.click(screen.getByRole('button', { name: 'Añadir' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Añadir producto' }));
 }
 
 describe('Pantalla de la lista de la compra', () => {
-  it('muestra el formulario y los productos de ejemplo', () => {
+  it('muestra la cabecera, el banner y el estado vacío', () => {
     render(<ShoppingListPage />);
 
-    expect(screen.getByRole('heading', { name: 'Lista de la compra' })).toBeTruthy();
-    expect(screen.getByLabelText('Producto')).toBeTruthy();
-    expect(screen.getByLabelText('Cantidad')).toBeTruthy();
-    expect(screen.getByText('Leche entera')).toBeTruthy();
-    expect(screen.getByText('Pan de molde')).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: 'Lista de la compra' })
+    ).toBeTruthy();
+    expect(screen.getByText('Tu lista está vacía.')).toBeTruthy();
+    expect(
+      screen.getByText(/Añade tu primer producto para empezar/)
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('navigation', { name: 'Navegación principal' })
+    ).toBeTruthy();
   });
 
-  it('añade un producto con nombre y cantidad', () => {
+  it('abre la hoja de añadir y la cierra con Escape', () => {
     render(<ShoppingListPage />);
 
-    addProduct('Arroz', '7');
+    openSheet();
 
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    expect(screen.getByLabelText('Producto')).toBeTruthy();
+    expect(screen.getByLabelText('Cantidad')).toBeTruthy();
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('añade un producto en la sección Despensa y básicos', () => {
+    render(<ShoppingListPage />);
+
+    addProduct('Arroz', '2 kg');
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(
+      screen.getByRole('heading', { name: 'Despensa y básicos' })
+    ).toBeTruthy();
     expect(screen.getByText('Arroz')).toBeTruthy();
-    expect(screen.getByText('Cantidad: 7')).toBeTruthy();
+    expect(screen.getByText('2 kg')).toBeTruthy();
+    expect(screen.getByText('Añadido ahora')).toBeTruthy();
+    expect(screen.getByText('Te falta 1 cosa para la semana')).toBeTruthy();
+  });
+
+  it('usa 1 ud cuando no se indica cantidad', () => {
+    render(<ShoppingListPage />);
+
+    addProduct('Sal');
+
+    const item = screen.getByText('Sal').closest('li');
+    expect(within(item).getByText('1 ud')).toBeTruthy();
   });
 
   it('muestra un error si el nombre está vacío', () => {
     render(<ShoppingListPage />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Añadir' }));
+    addProduct('   ', '2');
 
     expect(screen.getByRole('alert').textContent).toBe(
       'El nombre del producto es obligatorio.'
     );
-  });
-
-  it('muestra un error si la cantidad no es un entero mayor que 0', () => {
-    render(<ShoppingListPage />);
-
-    addProduct('Arroz', '0');
-
-    expect(screen.getByRole('alert').textContent).toBe(
-      'La cantidad debe ser un número entero mayor que 0.'
-    );
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    expect(screen.queryByRole('listitem')).toBeNull();
   });
 
   it('cambia un producto de pendiente a comprado', () => {
     render(<ShoppingListPage />);
 
-    const item = screen.getByText('Leche entera').closest('li');
-    fireEvent.click(within(item).getByRole('checkbox'));
+    addProduct('Arroz', '2 kg');
 
-    expect(within(item).getByText('Comprado')).toBeTruthy();
+    const item = screen.getByText('Arroz').closest('li');
+    fireEvent.click(
+      within(item).getByRole('button', { name: 'Marcar Arroz como comprado' })
+    );
+
+    expect(item.className).toContain('shopping-item--bought');
+    expect(
+      within(item).getByRole('button', { name: 'Marcar Arroz como pendiente' })
+    ).toBeTruthy();
+    expect(
+      screen.getByText('¡Compra completada! Todo en el carrito.')
+    ).toBeTruthy();
   });
 
-  it('elimina un producto de la lista', () => {
+  it('elimina un producto y vuelve al estado vacío', () => {
     render(<ShoppingListPage />);
+
+    addProduct('Arroz', '2 kg');
 
     fireEvent.click(
-      screen.getByRole('button', { name: 'Eliminar Leche entera' })
+      screen.getByRole('button', { name: 'Eliminar Arroz' })
     );
 
-    expect(screen.queryByText('Leche entera')).toBeNull();
-  });
-
-  it('muestra el estado vacío al eliminar todos los productos', () => {
-    render(<ShoppingListPage />);
-
-    ['Leche entera', 'Pan de molde', 'Tomates'].forEach((name) => {
-      fireEvent.click(screen.getByRole('button', { name: `Eliminar ${name}` }));
-    });
-
-    expect(screen.getByText(/Tu lista está vacía/)).toBeTruthy();
-  });
-  it ('muestra un error si el nombre solo tiene espacios', () => {
-    render(<ShoppingListPage />)
-    addProduct(' ', '2');
-    expect(screen.getByRole('alert').textContent).toBe('El nombre del producto es obligatorio.');
-    expect(screen.getAllByRole('listitem')).toHaveLength(3);
-  });
-  it ('muestra un error si la cantidad es decimal', () => {
-    render(<ShoppingListPage/>)
-    addProduct('Arroz', '1.5');
-    
-    
     expect(screen.queryByText('Arroz')).toBeNull();
-    expect(screen.getByRole('alert').textContent).toBe(
-          'La cantidad debe ser un número entero mayor que 0.'
-    );
-    expect(screen.getAllByRole('listitem')).toHaveLength(3);
-  })
+    expect(screen.queryByRole('listitem')).toBeNull();
+    expect(screen.getByText('Tu lista está vacía.')).toBeTruthy();
+  });
 });

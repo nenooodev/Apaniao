@@ -19,3 +19,9 @@ Ayuda de la IA: detectó los 8 conflictos de fusión y la divergencia semántica
 Afri eligió implementar la pantalla con React + Vite (stack MERN) en `client/src/features/shopping/`, con CSS normal y estado local en un hook, en lugar de una maqueta HTML/JS vanilla. Motivo: el proyecto exige frameworks y el cliente ya dispone de scaffold React en `develop`. La ruta `/lista-compra` usa React Router (previsto en el stack) y Antonio sustituirá el estado local del hook por las llamadas a `/api/v1/shopping-lists`.
 
 Ayuda de la IA: comprobó que la rama #164 partía de `main` sin el scaffold React, localizó el scaffold en `origin/develop` y comparó las opciones de integración.
+
+Tras recibir el diseño de Stitch, el estudio decidió rehacer la pantalla con la paleta y tipografías de Apañao (Alatsi, Instrument Sans y Spline Sans Mono), cantidad como texto libre (`200 g`, `2 uds`), secciones Frescos/Despensa, hoja inferior para añadir y barra de navegación. La lista arranca vacía: se quitan los datos demo para que el usuario añada sus propios productos y Antonio sustituya el estado del hook por la API.
+
+## 2026-12-08 · #164 · Inicio y barra de navegación
+
+El estudio decidió rediseñar la portada con el diseño `dashboard.html` de Stitch (saludo, comida de hoy, avisos de descongelación y próximos tuppers) manteniendo datos de ejemplo en `useDashboard` hasta que Antonio conecte la API. El indicador de salud de la API se movió de la portada a la ruta `/estado` para no ensuciar el inicio. La barra inferior pasa a cinco pestañas: Inicio, Mis tuppers, Planificador, Despensa y **Compra** (bolsa de la compra, activa en `/lista-compra`); Mis tuppers y Planificador quedan deshabilitados hasta que existan sus pantallas.
