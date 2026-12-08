@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import AddProductSheet from './AddProductSheet.jsx';
+import ConfirmDialog from './ConfirmDialog.jsx';
 import BottomNav from '../../components/BottomNav.jsx';
 import { CATEGORIES } from './shoppingData.js';
 import { useShoppingList } from './useShoppingList.js';
@@ -16,8 +17,19 @@ function buildSummary(products) {
 }
 
 export default function ShoppingList() {
-  const { products, addProduct, toggleProduct, removeProduct } = useShoppingList();
+  const {
+    products,
+    loading,
+    error,
+    reload,
+    savingId,
+    feedback,
+    addProduct,
+    toggleProduct,
+    removeProduct
+  } = useShoppingList();
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [productToDelete, setProductToDelete] = useState(null);
 
   const sections = useMemo(
     () =>
@@ -55,7 +67,7 @@ export default function ShoppingList() {
           <div className="shopping-header__titles">
             <h1 className="shopping-header__title">Lista de la compra</h1>
             <p className="shopping-header__summary" aria-live="polite">
-              {buildSummary(products)}
+              {loading || error ? '' : buildSummary(products)}
             </p>
           </div>
         </header>
@@ -78,7 +90,35 @@ export default function ShoppingList() {
           </div>
         </section>
 
-        {sections.length === 0 ? (
+        {feedback && (
+          <p
+            className={`shopping-feedback shopping-feedback--${feedback.type}`}
+            role={feedback.type === 'error' ? 'alert' : 'status'}
+          >
+            {feedback.text}
+          </p>
+        )}
+
+        {loading && (
+          <p className="shopping-status" role="status">
+            Cargando tu lista…
+          </p>
+        )}
+
+        {!loading && error && (
+          <div className="shopping-error" role="alert">
+            <p className="shopping-error__text">{error}</p>
+            <button
+              className="shopping-error__retry"
+              type="button"
+              onClick={reload}
+            >
+              Reintentar
+            </button>
+          </div>
+        )}
+
+        {!loading && !error && sections.length === 0 ? (
           <div className="shopping-empty">
             <span className="material-symbols-outlined" aria-hidden="true">
               shopping_basket
@@ -113,11 +153,13 @@ export default function ShoppingList() {
                       className={`shopping-item${
                         product.bought ? ' shopping-item--bought' : ''
                       }`}
+                      aria-busy={savingId === product.id}
                     >
                       <button
                         className="shopping-item__toggle"
                         type="button"
                         onClick={() => toggleProduct(product.id)}
+                        disabled={savingId === product.id}
                         aria-pressed={product.bought}
                         aria-label={`Marcar ${product.name} como ${
                           product.bought ? 'pendiente' : 'comprado'
@@ -150,7 +192,8 @@ export default function ShoppingList() {
                       <button
                         className="shopping-item__delete"
                         type="button"
-                        onClick={() => removeProduct(product.id)}
+                        onClick={() => setProductToDelete(product)}
+                        disabled={savingId === product.id}
                         aria-label={`Eliminar ${product.name}`}
                       >
                         <span
@@ -173,6 +216,20 @@ export default function ShoppingList() {
         <AddProductSheet
           onClose={() => setSheetOpen(false)}
           onAdd={addProduct}
+        />
+      )}
+
+      {productToDelete && (
+        <ConfirmDialog
+          title="Eliminar producto"
+          message={`¿Seguro que quieres eliminar «${productToDelete.name}» de la lista?`}
+          confirmLabel="Eliminar"
+          onCancel={() => setProductToDelete(null)}
+          onConfirm={() => {
+            const product = productToDelete;
+            setProductToDelete(null);
+            removeProduct(product.id);
+          }}
         />
       )}
 

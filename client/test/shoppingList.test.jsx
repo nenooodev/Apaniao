@@ -1,14 +1,51 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import {
   render,
   screen,
   fireEvent,
   cleanup,
-  within
+  within,
+  waitFor
 } from '@testing-library/react';
 import ShoppingListPage from '../src/pages/ShoppingList.jsx';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+function respuesta(cuerpo, status = 200) {
+  return {
+    ok: status < 400,
+    status,
+    json: async () => cuerpo
+  };
+}
+
+function simularGet(productos = []) {
+  const fetchMock = vi.fn().mockResolvedValue(respuesta({ productos }));
+
+  vi.stubGlobal('fetch', fetchMock);
+
+  return fetchMock;
+}
+
+async function renderLista(productos = []) {
+  const fetchMock = simularGet(productos);
+
+  render(<ShoppingListPage />);
+  await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+
+  return fetchMock;
+}
+
+const LECHE = {
+  _id: 'a1',
+  nombre: 'Leche',
+  cantidad: 2,
+  unidad: 'l',
+  comprado: false
+};
 
 function openSheet() {
   fireEvent.click(screen.getByRole('button', { name: 'Añadir' }));
@@ -25,9 +62,14 @@ function addProduct(name, quantity = '') {
   fireEvent.click(screen.getByRole('button', { name: 'Añadir producto' }));
 }
 
+function openDeleteDialog(nombre) {
+  fireEvent.click(screen.getByRole('button', { name: `Eliminar ${nombre}` }));
+  return screen.getByRole('dialog');
+}
+
 describe('Pantalla de la lista de la compra', () => {
-  it('muestra la cabecera, el banner y el estado vacío', () => {
-    render(<ShoppingListPage />);
+  it('muestra la cabecera, el banner y el estado vacío', async () => {
+    await renderLista();
 
     expect(
       screen.getByRole('heading', { name: 'Lista de la compra' })
@@ -41,8 +83,77 @@ describe('Pantalla de la lista de la compra', () => {
     ).toBeTruthy();
   });
 
-  it('abre la hoja de añadir y la cierra con Escape', () => {
+  it('pide la lista a la API y pinta los productos del servidor', async () => {
+    const fetchMock = await renderLista([
+      LECHE,
+      { _id: 'a2', nombre: 'Arroz', cantidad: 1, unidad: 'kg', comprado: false }
+    ]);
+
+    expect(fetchMock).toHaveBeenCalledWith('/api/lista-compra');
+    expect(screen.getByText('Leche')).toBeTruthy();
+    expect(screen.getByText('2 l')).toBeTruthy();
+    expect(screen.getByText('Arroz')).toBeTruthy();
+    expect(screen.getByText('1 kg')).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: 'Frescos y nevera' })
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: 'Despensa y básicos' })
+    ).toBeTruthy();
+    expect(screen.getByText('Te faltan 2 cosas para la semana')).toBeTruthy();
+  });
+
+  it('muestra un error si no se puede conectar y permite reintentar', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('sin red'))
+      .mockResolvedValueOnce(respuesta({ productos: [LECHE] }));
+
+    vi.stubGlobal('fetch', fetchMock);
     render(<ShoppingListPage />);
+
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(
+      screen.getByText('No se pudo conectar con el servidor.')
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+
+    expect(await screen.findByText('Leche')).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('muestra un mensaje propio cuando el servidor responde 500', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        respuesta({ error: 'Operation listaCompra.find() timed out' }, 500)
+      )
+    );
+
+    render(<ShoppingListPage />);
+
+    expect(
+      await screen.findByText(
+        'El servidor ha fallado. Inténtalo de nuevo en un momento.'
+      )
+    ).toBeTruthy();
+  });
+
+  it('muestra el mensaje del servidor cuando la respuesta no es correcta', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(respuesta({ error: 'peticion no valida' }, 400))
+    );
+
+    render(<ShoppingListPage />);
+
+    expect(await screen.findByText('peticion no valida')).toBeTruthy();
+  });
+
+  it('abre la hoja de añadir y la cierra con Escape', async () => {
+    await renderLista();
 
     openSheet();
 
@@ -55,11 +166,26 @@ describe('Pantalla de la lista de la compra', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('añade un producto en la sección Despensa y básicos', () => {
-    render(<ShoppingListPage />);
+  it('añade un producto con el POST y lo pinta en su sección', async () => {
+    const fetchMock = await renderLista();
+    fetchMock.mockResolvedValueOnce(
+      respuesta({
+        _id: 'b1',
+        nombre: 'Arroz',
+        cantidad: 2,
+        unidad: 'kg',
+        comprado: false
+      })
+    );
 
     addProduct('Arroz', '2 kg');
 
+    expect(await screen.findByText('Arroz añadido a la lista.')).toBeTruthy();
+    expect(fetchMock).toHaveBeenLastCalledWith('/api/lista-compra', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nombre: 'Arroz', cantidad: 2, unidad: 'kg' })
+    });
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(
       screen.getByRole('heading', { name: 'Despensa y básicos' })
@@ -70,17 +196,48 @@ describe('Pantalla de la lista de la compra', () => {
     expect(screen.getByText('Te falta 1 cosa para la semana')).toBeTruthy();
   });
 
-  it('usa 1 ud cuando no se indica cantidad', () => {
-    render(<ShoppingListPage />);
+  it('usa 1 ud cuando no se indica cantidad', async () => {
+    const fetchMock = await renderLista();
+    fetchMock.mockResolvedValueOnce(
+      respuesta({
+        _id: 'b2',
+        nombre: 'Sal',
+        cantidad: 1,
+        unidad: 'ud',
+        comprado: false
+      })
+    );
 
     addProduct('Sal');
+
+    expect(await screen.findByText('Sal añadido a la lista.')).toBeTruthy();
+    expect(fetchMock).toHaveBeenLastCalledWith('/api/lista-compra', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nombre: 'Sal', cantidad: 1, unidad: 'ud' })
+    });
 
     const item = screen.getByText('Sal').closest('li');
     expect(within(item).getByText('1 ud')).toBeTruthy();
   });
 
-  it('muestra un error si el nombre está vacío', () => {
-    render(<ShoppingListPage />);
+  it('mantiene la hoja abierta si el POST falla', async () => {
+    const fetchMock = await renderLista();
+    fetchMock.mockResolvedValueOnce(
+      respuesta({ error: 'El nombre es obligatorio' }, 400)
+    );
+
+    addProduct('Arroz', '2 kg');
+
+    expect(await screen.findByText('El nombre es obligatorio')).toBeTruthy();
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    expect(screen.getByLabelText('Producto').value).toBe('Arroz');
+    expect(screen.queryByText('Añadido ahora')).toBeNull();
+    expect(screen.queryByRole('listitem')).toBeNull();
+  });
+
+  it('muestra un error si el nombre está vacío', async () => {
+    await renderLista();
 
     addProduct('   ', '2');
 
@@ -91,36 +248,103 @@ describe('Pantalla de la lista de la compra', () => {
     expect(screen.queryByRole('listitem')).toBeNull();
   });
 
-  it('cambia un producto de pendiente a comprado', () => {
-    render(<ShoppingListPage />);
+  it('marca un producto como comprado con el PATCH', async () => {
+    const fetchMock = await renderLista([LECHE]);
+    fetchMock.mockResolvedValueOnce(respuesta({ ...LECHE, comprado: true }));
 
-    addProduct('Arroz', '2 kg');
-
-    const item = screen.getByText('Arroz').closest('li');
     fireEvent.click(
-      within(item).getByRole('button', { name: 'Marcar Arroz como comprado' })
+      screen.getByRole('button', { name: 'Marcar Leche como comprado' })
     );
 
-    expect(item.className).toContain('shopping-item--bought');
     expect(
-      within(item).getByRole('button', { name: 'Marcar Arroz como pendiente' })
+      await screen.findByText('Leche marcado como comprado.')
     ).toBeTruthy();
+    expect(fetchMock).toHaveBeenLastCalledWith('/api/lista-compra/a1', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ comprado: true })
+    });
+
+    const item = screen.getByText('Leche').closest('li');
+    expect(item.className).toContain('shopping-item--bought');
     expect(
       screen.getByText('¡Compra completada! Todo en el carrito.')
     ).toBeTruthy();
-  });
 
-  it('elimina un producto y vuelve al estado vacío', () => {
-    render(<ShoppingListPage />);
+    await waitFor(
+      () =>
+        expect(
+          screen.queryByText('Leche marcado como comprado.')
+        ).toBeNull(),
+      { timeout: 6000 }
+    );
+  }, 8000);
 
-    addProduct('Arroz', '2 kg');
-
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Eliminar Arroz' })
+  it('mantiene el producto pendiente si el PATCH falla', async () => {
+    const fetchMock = await renderLista([LECHE]);
+    fetchMock.mockResolvedValueOnce(
+      respuesta({ error: 'El servidor ha fallado.' }, 500)
     );
 
-    expect(screen.queryByText('Arroz')).toBeNull();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Marcar Leche como comprado' })
+    );
+
+    expect(
+      await screen.findByText(
+        'El servidor ha fallado. Inténtalo de nuevo en un momento.'
+      )
+    ).toBeTruthy();
+
+    const item = screen.getByText('Leche').closest('li');
+    expect(item.className).not.toContain('shopping-item--bought');
+    expect(screen.getByText('Te falta 1 cosa para la semana')).toBeTruthy();
+  });
+
+  it('pide confirmación antes de eliminar y cancela sin llamar a la API', async () => {
+    const fetchMock = await renderLista([LECHE]);
+
+    const dialog = openDeleteDialog('Leche');
+
+    expect(within(dialog).getByText(/Leche/)).toBeTruthy();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByText('Leche')).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('elimina un producto con el DELETE y vuelve al estado vacío', async () => {
+    const fetchMock = await renderLista([LECHE]);
+    fetchMock.mockResolvedValueOnce(
+      respuesta({ mensaje: 'Producto eliminado' })
+    );
+
+    const dialog = openDeleteDialog('Leche');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Eliminar' }));
+
+    expect(
+      await screen.findByText('Leche eliminado de la lista.')
+    ).toBeTruthy();
+    expect(screen.queryByText('Leche')).toBeNull();
     expect(screen.queryByRole('listitem')).toBeNull();
     expect(screen.getByText('Tu lista está vacía.')).toBeTruthy();
+    expect(fetchMock).toHaveBeenLastCalledWith('/api/lista-compra/a1', {
+      method: 'DELETE'
+    });
+  });
+
+  it('mantiene el producto si el DELETE falla', async () => {
+    const fetchMock = await renderLista([LECHE]);
+    fetchMock.mockResolvedValueOnce(
+      respuesta({ error: 'Producto no encontrado' }, 404)
+    );
+
+    const dialog = openDeleteDialog('Leche');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Eliminar' }));
+
+    expect(await screen.findByText('Producto no encontrado')).toBeTruthy();
+    expect(screen.getByText('Leche')).toBeTruthy();
   });
 });
