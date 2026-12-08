@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import ListaCompra from '../models/ListaCompra.js';
 
 function mensajeDeCampoInvalido(err) {
@@ -33,6 +34,56 @@ export async function crearProducto(req, res, next) {
   } catch (err) {
     const mensaje = mensajeDeValidacion(err);
     if (mensaje) return res.status(400).json({ error: mensaje });
+    return next(err);
+  }
+}
+
+export async function actualizarProducto(req, res, next) {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ error: 'El id del producto no es valido' });
+    }
+
+    if (typeof req.body?.comprado !== 'boolean') {
+      return res.status(400).json({ error: 'El campo comprado debe ser un booleano' });
+    }
+
+    const producto = await ListaCompra.findByIdAndUpdate(
+      id,
+      { $set: { comprado: req.body.comprado } },
+      { returnDocument: 'after', runValidators: true }
+    );
+
+    if (!producto) {
+      return res.status(404).json({ error: 'Producto no encontrado' });
+    }
+
+    return res.status(200).json(producto);
+  } catch (err) {
+    const mensaje = mensajeDeValidacion(err);
+    if (mensaje) return res.status(400).json({ error: mensaje });
+    return next(err);
+  }
+}
+
+export async function eliminarProducto(req, res, next) {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ error: 'El id del producto no es valido' });
+    }
+
+    const producto = await ListaCompra.findByIdAndDelete(id);
+
+    if (!producto) {
+      return res.status(404).json({ error: 'Producto no encontrado' });
+    }
+
+    return res.status(200).json({ mensaje: 'Producto eliminado' });
+  } catch (err) {
     return next(err);
   }
 }
