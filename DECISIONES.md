@@ -13,3 +13,9 @@ Ayuda de la IA: revisó `server/src/` y encontró que el cuerpo 503 usaba `"erro
 El estudio eligió **borrar `client/src/App.test.jsx`** (traído por el PR #162 de la rama `feature/4-cliente`) y conservar `client/test/health.test.jsx`, porque los tests de #162 afirman el contrato antiguo (`status: 'error'`) y literales con punto final que no coinciden con el cuerpo `degraded` que devuelve el servidor actualmente ni con los literales exactos del criterio de La Cata. En la fusión de `develop` también se conservó el `App.jsx` de la rama `#5` (que renderiza `Home` y compara por código HTTP) frente al de #162, por el mismo motivo.
 
 Ayuda de la IA: detectó los 8 conflictos de fusión y la divergencia semántica entre el `App.jsx` de #162 y el contrato actual de `/api/health`.
+
+## 2026-12-08 · #165 · Modelo y rutas de la lista de la compra
+
+El estudio eligió (1) guardar **cada producto como documento independiente** en la colección `listaCompra`, con campos obligatorios `nombre` (String, trim, no vacío) y `cantidad` (Number > 0), y opcionales `comprado` (Boolean, default `false`) y `unidad` (String, default `'ud'`), modelo acordado con Aarón; y (2) exponer `GET` y `POST` en **`/api/lista-compra` sin prefijo `/v1`**, manteniendo la convención actual de `app.js` frente al `/api/v1/shopping-lists` que preveía `server/README.md`. Añadió además el requisito de rechazar también tipos no numéricos raros en `cantidad` (booleanos, arrays, cadenas) antes de guardar.
+
+Ayuda de la IA: comparó la issue con `server/README.md` y `app.js` para localizar la discrepancia de rutas; verificó con un experimento que el cast por defecto de Mongoose convertiría `true` en `1` y que `cast: false` lo rechaza en la validación, mecanismo elegido para el requisito extra.
