@@ -10,7 +10,7 @@ vi.mock('mongoose', () => {
     }
   };
   return {
-    default: { connection },
+    default: { connection, Schema: vi.fn(), model: vi.fn() },
     connection
   };
 });
