@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { DEFAULT_CATEGORY } from './shoppingData.js';
 
 export default function AddProductSheet({ onClose, onAdd }) {
   const [name, setName] = useState('');
   const [quantity, setQuantity] = useState('');
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
   const nameRef = useRef(null);
 
   useEffect(() => {
@@ -20,7 +20,7 @@ export default function AddProductSheet({ onClose, onAdd }) {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     const trimmedName = name.trim();
@@ -31,17 +31,25 @@ export default function AddProductSheet({ onClose, onAdd }) {
       return;
     }
 
-    onAdd({
-      name: trimmedName,
-      quantity: quantity.trim() || '1 ud',
-      note: 'Añadido ahora',
-      category: DEFAULT_CATEGORY
-    });
-
-    setName('');
-    setQuantity('');
+    setSaving(true);
     setError('');
-    onClose();
+
+    try {
+      await onAdd({
+        name: trimmedName,
+        quantity: quantity.trim() || '1 ud',
+        note: 'Añadido ahora'
+      });
+
+      setName('');
+      setQuantity('');
+      setSaving(false);
+      onClose();
+    } catch (err) {
+      setError(err.message);
+      setSaving(false);
+      nameRef.current?.focus();
+    }
   }
 
   function handleNameChange(event) {
@@ -81,6 +89,7 @@ export default function AddProductSheet({ onClose, onAdd }) {
           id="shopping-form"
           className="shopping-form"
           onSubmit={handleSubmit}
+          aria-busy={saving}
           noValidate
         >
           <label className="shopping-form__field" htmlFor="product-name">
@@ -126,8 +135,12 @@ export default function AddProductSheet({ onClose, onAdd }) {
             </p>
           )}
 
-          <button className="shopping-form__submit" type="submit">
-            Añadir producto
+          <button
+            className="shopping-form__submit"
+            type="submit"
+            disabled={saving}
+          >
+            {saving ? 'Añadiendo…' : 'Añadir producto'}
           </button>
         </form>
       </div>

@@ -30,3 +30,16 @@ El estudio decidió rediseñar la portada con el diseño `dashboard.html` de Sti
 El estudio eligió (1) guardar **cada producto como documento independiente** en la colección `listaCompra`, con campos obligatorios `nombre` (String, trim, no vacío) y `cantidad` (Number > 0), y opcionales `comprado` (Boolean, default `false`) y `unidad` (String, default `'ud'`), modelo acordado con Aarón; y (2) exponer `GET` y `POST` en **`/api/lista-compra` sin prefijo `/v1`**, manteniendo la convención actual de `app.js` frente al `/api/v1/shopping-lists` que preveía `server/README.md`. Añadió además el requisito de rechazar también tipos no numéricos raros en `cantidad` (booleanos, arrays, cadenas) antes de guardar.
 
 Ayuda de la IA: comparó la issue con `server/README.md` y `app.js` para localizar la discrepancia de rutas; verificó con un experimento que el cast por defecto de Mongoose convertiría `true` en `1` y que `cast: false` lo rechaza en la validación, mecanismo elegido para el requisito extra.
+
+## 2026-12-08 · #168 · Cantidad y secciones en la lista de la compra
+
+El estudio eligió normalizar en el cliente la cantidad escrita como texto libre (`200 g`, `2 uds`) antes del `POST /api/lista-compra`: se extrae el número, el resto del texto se envía como `unidad`, y si no hay cifra se usa `1` + `ud` (los valores por defecto del modelo). Motivo: no cambiar el modelo acordado en #165 ni el formulario de #164 mientras se valora con la responsable del frontend pasar a cantidad numérica más selector de unidad. Consideró esa refactorización y ampliar el modelo con `categoria`, y quedan pendientes de hablar con ella. Mientras el modelo no tenga `categoria`, la pantalla asigna Frescos/Despensa con una lista fija de alimentos frescos y manda el resto a Despensa. PATCH y DELETE no entran en esta issue: los implementa otro compañero en el backend.
+
+Ayuda de la IA: comparó el contrato de `client/src/features/shopping/useShoppingList.js` con `server/src/models/ListaCompra.js`, propuso tres alternativas y comprobó que el modelo rechaza cantidades no numéricas con `cast: false`.
+
+## 2026-12-08 · #168 · Confirmación al eliminar y avisos de resultado
+
+El estudio eligió un diálogo propio (`ConfirmDialog`) en lugar de `window.confirm` para confirmar el borrado de un producto, por coherencia con la hoja inferior de añadir, por accesibilidad (dialog modal con foco inicial en Cancelar y cierre con Escape o clic fuera) y para poder reutilizarlo en futuras acciones destructivas. Coste asumido: un componente más que mantener. Los avisos de éxito y error se muestran bajo la cabecera con `role="status"` / `role="alert"` y se borran solos a los 4 segundos, sin añadir librerías de notificaciones.
+
+Ayuda de la IA: implementó el diálogo reutilizando los estilos de la hoja, conectó `PATCH` y `DELETE` con estados de guardado y comparó el coste de `window.confirm` frente al componente propio.
+
