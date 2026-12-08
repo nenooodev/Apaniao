@@ -25,3 +25,8 @@ Tras recibir el diseño de Stitch, el estudio decidió rehacer la pantalla con l
 ## 2026-12-08 · #164 · Inicio y barra de navegación
 
 El estudio decidió rediseñar la portada con el diseño `dashboard.html` de Stitch (saludo, comida de hoy, avisos de descongelación y próximos tuppers) manteniendo datos de ejemplo en `useDashboard` hasta que Antonio conecte la API. El indicador de salud de la API se movió de la portada a la ruta `/estado` para no ensuciar el inicio. La barra inferior pasa a cinco pestañas: Inicio, Mis tuppers, Planificador, Despensa y **Compra** (bolsa de la compra, activa en `/lista-compra`); Mis tuppers y Planificador quedan deshabilitados hasta que existan sus pantallas.
+## 2026-12-08 · #165 · Modelo y rutas de la lista de la compra
+
+El estudio eligió (1) guardar **cada producto como documento independiente** en la colección `listaCompra`, con campos obligatorios `nombre` (String, trim, no vacío) y `cantidad` (Number > 0), y opcionales `comprado` (Boolean, default `false`) y `unidad` (String, default `'ud'`), modelo acordado con Aarón; y (2) exponer `GET` y `POST` en **`/api/lista-compra` sin prefijo `/v1`**, manteniendo la convención actual de `app.js` frente al `/api/v1/shopping-lists` que preveía `server/README.md`. Añadió además el requisito de rechazar también tipos no numéricos raros en `cantidad` (booleanos, arrays, cadenas) antes de guardar.
+
+Ayuda de la IA: comparó la issue con `server/README.md` y `app.js` para localizar la discrepancia de rutas; verificó con un experimento que el cast por defecto de Mongoose convertiría `true` en `1` y que `cast: false` lo rechaza en la validación, mecanismo elegido para el requisito extra.

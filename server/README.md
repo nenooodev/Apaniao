@@ -79,7 +79,14 @@ server/
 
 ## Endpoints principales
 
-La API se organiza por recursos bajo el prefijo `/api/v1`:
+**Implementados** (prefijo `/api`):
+
+| Recurso | Endpoints |
+| --- | --- |
+| **Salud** | `GET /api/health` |
+| **Lista de la compra** | `GET /api/lista-compra` · `POST /api/lista-compra` |
+
+**Previstos** (todavía sin implementar):
 
 | Recurso | Endpoints |
 | --- | --- |
@@ -87,8 +94,7 @@ La API se organiza por recursos bajo el prefijo `/api/v1`:
 | **Perfil** | `GET /users/me` · `PATCH /users/me` |
 | **Despensa** | `GET /pantry` · `POST /pantry` · `PATCH /pantry/:id` · `DELETE /pantry/:id` |
 | **Menús** | `GET /menus` · `POST /menus` · `GET /menus/:id` · `PATCH /menus/:id` |
-| **Lista de la compra** | `GET /shopping-lists` · `POST /shopping-lists` · `PATCH /shopping-lists/:id` |
-| **Sincronización** | `POST /shopping-lists/:id/sync` |
+| **Lista de la compra** | `PATCH /lista-compra/:id` · `DELETE /lista-compra/:id` · `POST /lista-compra/:id/sync` |
 
 ## Scripts previstos
 

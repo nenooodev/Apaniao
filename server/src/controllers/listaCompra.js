@@ -1,0 +1,38 @@
+import ListaCompra from '../models/ListaCompra.js';
+
+function mensajeDeCampoInvalido(err) {
+  if (err.path === 'cantidad') return 'La cantidad debe ser un numero mayor que 0';
+  if (err.path === 'nombre') return 'El nombre debe ser una cadena de texto';
+  return `El valor de ${err.path} no es valido`;
+}
+
+function mensajeDeValidacion(err) {
+  if (err.name === 'CastError') return mensajeDeCampoInvalido(err);
+  if (err.name === 'ValidationError') {
+    const primero = Object.values(err.errors ?? {})[0];
+    if (!primero) return 'Los datos enviados no son validos';
+    if (primero.name === 'CastError') return mensajeDeCampoInvalido(primero);
+    return primero.message;
+  }
+  return null;
+}
+
+export async function getListaCompra(_req, res, next) {
+  try {
+    const productos = await ListaCompra.find();
+    return res.status(200).json({ productos });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function crearProducto(req, res, next) {
+  try {
+    const producto = await ListaCompra.create(req.body);
+    return res.status(201).json(producto);
+  } catch (err) {
+    const mensaje = mensajeDeValidacion(err);
+    if (mensaje) return res.status(400).json({ error: mensaje });
+    return next(err);
+  }
+}
