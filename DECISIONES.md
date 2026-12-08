@@ -13,3 +13,9 @@ Ayuda de la IA: revisó `server/src/` y encontró que el cuerpo 503 usaba `"erro
 El estudio eligió **borrar `client/src/App.test.jsx`** (traído por el PR #162 de la rama `feature/4-cliente`) y conservar `client/test/health.test.jsx`, porque los tests de #162 afirman el contrato antiguo (`status: 'error'`) y literales con punto final que no coinciden con el cuerpo `degraded` que devuelve el servidor actualmente ni con los literales exactos del criterio de La Cata. En la fusión de `develop` también se conservó el `App.jsx` de la rama `#5` (que renderiza `Home` y compara por código HTTP) frente al de #162, por el mismo motivo.
 
 Ayuda de la IA: detectó los 8 conflictos de fusión y la divergencia semántica entre el `App.jsx` de #162 y el contrato actual de `/api/health`.
+
+## 2026-12-06 · #164 · Interfaz de la lista de la compra
+
+Afri eligió implementar la pantalla con React + Vite (stack MERN) en `client/src/features/shopping/`, con CSS normal y estado local en un hook, en lugar de una maqueta HTML/JS vanilla. Motivo: el proyecto exige frameworks y el cliente ya dispone de scaffold React en `develop`. La ruta `/lista-compra` usa React Router (previsto en el stack) y Antonio sustituirá el estado local del hook por las llamadas a `/api/v1/shopping-lists`.
+
+Ayuda de la IA: comprobó que la rama #164 partía de `main` sin el scaffold React, localizó el scaffold en `origin/develop` y comparó las opciones de integración.
