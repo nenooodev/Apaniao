@@ -5,10 +5,12 @@ import App from '../src/App.jsx';
 afterEach(cleanup);
 
 describe('Portada', () => {
-  it('muestra el nombre de la aplicación y nunca queda en blanco', () => {
+  it('muestra el inicio de Apañao y nunca queda en blanco', () => {
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: 'Apañao' })).toBeTruthy();
-    expect(screen.getByText('Consultando la API…')).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: 'Hola, Lucía' })
+    ).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Para hoy' })).toBeTruthy();
   });
 });

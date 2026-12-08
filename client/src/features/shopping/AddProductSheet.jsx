@@ -1,0 +1,136 @@
+import { useEffect, useRef, useState } from 'react';
+import { DEFAULT_CATEGORY } from './shoppingData.js';
+
+export default function AddProductSheet({ onClose, onAdd }) {
+  const [name, setName] = useState('');
+  const [quantity, setQuantity] = useState('');
+  const [error, setError] = useState('');
+  const nameRef = useRef(null);
+
+  useEffect(() => {
+    nameRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') onClose();
+    }
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
+
+  function handleSubmit(event) {
+    event.preventDefault();
+
+    const trimmedName = name.trim();
+
+    if (!trimmedName) {
+      setError('El nombre del producto es obligatorio.');
+      nameRef.current?.focus();
+      return;
+    }
+
+    onAdd({
+      name: trimmedName,
+      quantity: quantity.trim() || '1 ud',
+      note: 'Añadido ahora',
+      category: DEFAULT_CATEGORY
+    });
+
+    setName('');
+    setQuantity('');
+    setError('');
+    onClose();
+  }
+
+  function handleNameChange(event) {
+    setName(event.target.value);
+    if (error) setError('');
+  }
+
+  return (
+    <div
+      className="shopping-sheet"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="shopping-sheet-title"
+      onClick={onClose}
+    >
+      <div
+        className="shopping-sheet__panel"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="shopping-sheet__head">
+          <h2 id="shopping-sheet-title" className="shopping-sheet__title">
+            Añadir a la lista
+          </h2>
+          <button
+            className="shopping-sheet__close"
+            type="button"
+            onClick={onClose}
+            aria-label="Cerrar"
+          >
+            <span className="material-symbols-outlined" aria-hidden="true">
+              close
+            </span>
+          </button>
+        </div>
+
+        <form
+          id="shopping-form"
+          className="shopping-form"
+          onSubmit={handleSubmit}
+          noValidate
+        >
+          <label className="shopping-form__field" htmlFor="product-name">
+            <span className="shopping-form__label">Producto</span>
+            <input
+              ref={nameRef}
+              id="product-name"
+              className="shopping-form__input"
+              type="text"
+              name="product-name"
+              value={name}
+              onChange={handleNameChange}
+              placeholder="Ej. Aguacates"
+              autoComplete="off"
+              maxLength={60}
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? 'shopping-form-error' : undefined}
+            />
+          </label>
+
+          <label className="shopping-form__field" htmlFor="product-quantity">
+            <span className="shopping-form__label">Cantidad</span>
+            <input
+              id="product-quantity"
+              className="shopping-form__input"
+              type="text"
+              name="product-quantity"
+              value={quantity}
+              onChange={(event) => setQuantity(event.target.value)}
+              placeholder="Ej. 3 uds"
+              autoComplete="off"
+              maxLength={20}
+            />
+          </label>
+
+          {error && (
+            <p
+              id="shopping-form-error"
+              className="shopping-form__error"
+              role="alert"
+            >
+              {error}
+            </p>
+          )}
+
+          <button className="shopping-form__submit" type="submit">
+            Añadir producto
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
