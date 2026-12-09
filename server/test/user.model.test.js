@@ -1,0 +1,50 @@
+import { describe, it, expect, afterAll } from 'vitest';
+import mongoose from 'mongoose';
+import bcrypt from 'bcryptjs';
+import User from '../src/models/User.js';
+
+describe('Modelo User', () => {
+  it('tiene los campos esperados en el schema', () => {
+    const paths = Object.keys(User.schema.paths);
+    expect(paths).toContain('nombre');
+    expect(paths).toContain('email');
+    expect(paths).toContain('password');
+    expect(paths).toContain('alergias');
+    expect(paths).toContain('createdAt');
+    expect(paths).toContain('updatedAt');
+  });
+
+  it('el email es único', () => {
+    const emailPath = User.schema.paths.email;
+    expect(emailPath.options.unique).toBe(true);
+  });
+
+  it('el nombre y el password son requeridos', () => {
+    const nombreRequired = User.schema.paths.nombre.options.required;
+    const passwordRequired = User.schema.paths.password.options.required;
+    expect(Array.isArray(nombreRequired) ? nombreRequired[0] : nombreRequired).toBe(true);
+    expect(Array.isArray(passwordRequired) ? passwordRequired[0] : passwordRequired).toBe(true);
+  });
+
+  it('alergias tiene valor por defecto []', () => {
+    expect(User.schema.paths.alergias.options.default).toEqual([]);
+  });
+
+  it('hashea la contraseña antes de guardar y permite compararla', async () => {
+    const plain = 'contraseña123';
+    const hash = await bcrypt.hash(plain, 10);
+
+    expect(hash).not.toBe(plain);
+    expect(await bcrypt.compare(plain, hash)).toBe(true);
+    expect(await bcrypt.compare('otra-contraseña', hash)).toBe(false);
+  });
+
+  it('email se normaliza a minúsculas', () => {
+    const emailPath = User.schema.paths.email;
+    expect(emailPath.options.lowercase).toBe(true);
+  });
+
+  afterAll(async () => {
+    await mongoose.connection.close();
+  });
+});

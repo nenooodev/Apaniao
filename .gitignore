@@ -1,0 +1,16 @@
+# Dependencias
+node_modules/
+
+# Entorno (los .env.example sí se versionan)
+.env
+.env.*
+!.env.example
+
+# Build
+dist/
+
+# IDE, logs y sistemas operativos
+.idea/
+*.log
+Thumbs.db
+.DS_Store

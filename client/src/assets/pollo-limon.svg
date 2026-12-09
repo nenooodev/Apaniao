@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Bol de pollo al limón con arroz">
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8efe2"/>
+      <stop offset="1" stop-color="#f2e2cd"/>
+    </linearGradient>
+    <linearGradient id="mesa" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eed9bd"/>
+      <stop offset="1" stop-color="#e3c9a6"/>
+    </linearGradient>
+    <linearGradient id="bol" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6f1e6"/>
+      <stop offset="1" stop-color="#e2d8c6"/>
+    </linearGradient>
+    <linearGradient id="arroz" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffdf6"/>
+      <stop offset="1" stop-color="#f0e8d4"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#fondo)"/>
+  <rect y="330" width="512" height="182" fill="url(#mesa)"/>
+  <path d="M0 330h512v10H0z" fill="#d8bb95" opacity="0.5"/>
+  <g stroke="#dcbf9a" stroke-width="2" opacity="0.45" fill="none">
+    <path d="M28 372c60 10 120 10 180 0s120-10 180 0 84 8 96 4"/>
+    <path d="M12 412c70 12 140 12 210 0s140-12 210 0 56 6 68 2"/>
+  </g>
+
+  <ellipse cx="256" cy="392" rx="176" ry="30" fill="#b99870" opacity="0.28"/>
+
+  <path d="M104 250h304c-6 92-64 148-152 148S110 342 104 250z" fill="url(#bol)"/>
+  <path d="M104 250h304c-2 26-9 49-20 68-38-16-84-25-132-25s-94 9-132 25c-11-19-18-42-20-68z" fill="#cfc2ab" opacity="0.35"/>
+  <ellipse cx="256" cy="250" rx="152" ry="34" fill="#d9ccb6"/>
+  <ellipse cx="256" cy="246" rx="142" ry="28" fill="url(#arroz)"/>
+
+  <g>
+    <ellipse cx="220" cy="238" rx="56" ry="20" fill="#f5cf7d"/>
+    <ellipse cx="214" cy="232" rx="46" ry="15" fill="#f9dd9c"/>
+    <ellipse cx="238" cy="228" rx="14" ry="9" fill="#eebc5c" opacity="0.8"/>
+    <ellipse cx="204" cy="242" rx="11" ry="7" fill="#e7a94f" opacity="0.7"/>
+  </g>
+
+  <g>
+    <ellipse cx="292" cy="246" rx="46" ry="18" fill="#f2c878"/>
+    <ellipse cx="286" cy="240" rx="37" ry="13" fill="#f8d998"/>
+    <ellipse cx="304" cy="243" rx="12" ry="8" fill="#e9b25c" opacity="0.75"/>
+  </g>
+
+  <g>
+    <circle cx="330" cy="228" r="27" fill="#f3d35b"/>
+    <circle cx="330" cy="228" r="21" fill="#fbee9d"/>
+    <g fill="#f0c93f">
+      <path d="M330 228L330 207A21 21 0 0 1 344 214z"/>
+      <path d="M330 228L350 234A21 21 0 0 1 339 246z"/>
+      <path d="M330 228L324 248A21 21 0 0 1 310 237z"/>
+      <path d="M330 228L311 221A21 21 0 0 1 320 210z"/>
+    </g>
+  </g>
+
+  <g>
+    <ellipse cx="170" cy="262" rx="30" ry="18" fill="#f0b45c"/>
+    <ellipse cx="166" cy="256" rx="24" ry="13" fill="#f7cd82"/>
+    <path d="M150 252c8-6 18-8 30-5" stroke="#e59b41" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.7"/>
+  </g>
+
+  <g fill="#7f9a6e">
+    <path d="M268 206c-16 2-28 10-36 22 14 2 27-2 36-12 4-4 4-8 0-10z"/>
+    <path d="M272 210c4-14 14-24 28-28 2 14-4 26-16 32-5 2-10 0-12-4z"/>
+    <path d="M262 216c-2-14-10-25-23-31-3 14 2 26 14 33 5 3 9 2 9-2z"/>
+    <path d="M284 220c10-8 23-11 36-8-6 12-18 19-31 17-5-1-7-5-5-9z"/>
+  </g>
+  <path d="M270 214c6 16 2 32-4 44" stroke="#6f8a5e" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+  <g fill="#efe4cf">
+    <ellipse cx="238" cy="252" rx="10" ry="3.5"/>
+    <ellipse cx="252" cy="258" rx="8" ry="3"/>
+    <ellipse cx="222" cy="250" rx="7" ry="2.6"/>
+    <ellipse cx="272" cy="252" rx="9" ry="3.2"/>
+  </g>
+
+  <path d="M112 268c34 12 88 19 144 19s110-7 144-19" stroke="#cdbfa8" stroke-width="2" fill="none" opacity="0.55"/>
+</svg>
