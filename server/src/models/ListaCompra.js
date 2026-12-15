@@ -30,6 +30,11 @@ const listaCompraSchema = new mongoose.Schema(
     unidad: {
       type: String,
       default: 'ud'
+    },
+    origen: {
+      type: String,
+      default: 'manual',
+      trim: true
     }
   },
   { timestamps: true, collection: 'listaCompra' }

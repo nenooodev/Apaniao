@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { getListaCompra, crearProducto, actualizarProducto, eliminarProducto } from '../controllers/listaCompra.js';
 import { autenticar } from '../middlewares/auth.js';
+import { getListaCompra, crearProducto, actualizarProducto, eliminarProducto } from '../controllers/listaCompra.js';
 import { entregarTokenCsrf, validarTokenCsrf } from '../middlewares/listaCompraCsrf.js';
 
 const router = Router();

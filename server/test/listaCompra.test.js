@@ -145,6 +145,7 @@ describe('GET /api/lista-compra', () => {
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ productos });
     expect(ListaCompra.find).toHaveBeenCalledTimes(1);
+    expect(ListaCompra.find).toHaveBeenCalledWith({ usuario: USER_ID });
   });
 
   it('responde 500 con mensaje JSON cuando falla la base de datos', async () => {
@@ -187,6 +188,28 @@ describe('POST /api/lista-compra', () => {
       unidad: 'ud'
     });
     expect(res.body).toHaveProperty('_id');
+    expect(ListaCompra.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        nombre: 'Leche',
+        cantidad: 2,
+        usuario: USER_ID
+      })
+    );
+  });
+
+  it('ignora usuario y comprado inyectados en el cuerpo del POST', async () => {
+    await request(app)
+      .post('/api/lista-compra')
+      .send({
+        nombre: 'Leche',
+        cantidad: 2,
+        usuario: '507f1f77bcf86cd799439011',
+        comprado: true
+      });
+
+    const datos = ListaCompra.create.mock.calls[0][0];
+    expect(datos.usuario).toBe(USER_ID);
+    expect(datos).not.toHaveProperty('comprado');
   });
 
   it('responde 400 sin crear nada cuando falta el nombre', async () => {

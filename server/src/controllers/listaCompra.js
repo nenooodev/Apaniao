@@ -18,9 +18,14 @@ function mensajeDeValidacion(err) {
   return null;
 }
 
+function sinCache(res) {
+  res.set('Cache-Control', 'no-store');
+}
+
 export async function getListaCompra(req, res, next) {
   try {
     const productos = await ListaCompra.find({ usuario: req.user._id });
+    sinCache(res);
     return res.status(200).json({ productos });
   } catch (err) {
     return next(err);
@@ -36,6 +41,7 @@ export async function crearProducto(req, res, next) {
       ...(unidad === undefined ? {} : { unidad }),
       usuario: req.user._id
     });
+    sinCache(res);
     return res.status(201).json(producto);
   } catch (err) {
     const mensaje = mensajeDeValidacion(err);
@@ -66,6 +72,7 @@ export async function actualizarProducto(req, res, next) {
       return res.status(404).json({ error: 'Producto no encontrado' });
     }
 
+    sinCache(res);
     return res.status(200).json(producto);
   } catch (err) {
     const mensaje = mensajeDeValidacion(err);
@@ -88,6 +95,7 @@ export async function eliminarProducto(req, res, next) {
       return res.status(404).json({ error: 'Producto no encontrado' });
     }
 
+    sinCache(res);
     return res.status(200).json({ mensaje: 'Producto eliminado' });
   } catch (err) {
     return next(err);

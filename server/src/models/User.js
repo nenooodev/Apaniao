@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
+import { CATALOGO_ALERGENOS } from '../validators/alergenos.js';
 
 const userSchema = new mongoose.Schema(
   {
@@ -24,8 +25,15 @@ const userSchema = new mongoose.Schema(
       minlength: 6
     },
     alergias: {
-      type: [String],
-      default: []
+      type: [{
+        type: String,
+        enum: Object.keys(CATALOGO_ALERGENOS)
+      }],
+      default: [],
+      validate: {
+        validator: (alergias) => new Set(alergias).size === alergias.length,
+        message: 'No se puede repetir un alérgeno'
+      }
     },
     rol: {
       type: String,

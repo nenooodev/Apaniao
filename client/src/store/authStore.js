@@ -29,6 +29,9 @@ export const useAuthStore = create((set) => ({
 
   limpiarError: () => set({ error: null }),
 
+  // El perfil ya guardado en el servidor pasa a ser la fuente de la sesión.
+  actualizarPerfil: (user) => set({ user, error: null }),
+
   registrar: async (datos) => {
     set({ cargando: true, error: null });
     try {

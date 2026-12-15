@@ -30,6 +30,20 @@ describe('modelo ListaCompra', () => {
     expect(producto.nombre).toBe('Arroz');
     expect(producto.comprado).toBe(false);
     expect(producto.unidad).toBe('ud');
+    expect(producto.origen).toBe('manual');
+  });
+
+  it('exige el usuario dueño del producto', async () => {
+    const producto = new ListaCompra({ nombre: 'Leche', cantidad: 1 });
+    let error = null;
+    try {
+      await producto.validate();
+    } catch (err) {
+      error = err;
+    }
+
+    expect(error.name).toBe('ValidationError');
+    expect(error.errors.usuario.message).toBe('El usuario es obligatorio');
   });
 
   it('rechaza el producto sin nombre', async () => {
