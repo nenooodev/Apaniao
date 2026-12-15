@@ -1,0 +1,81 @@
+import { create } from 'zustand';
+import {
+  registrar as registrarApi,
+  login as loginApi,
+  logout as logoutApi,
+  obtenerMe,
+  refresh as refreshApi
+} from '../api/auth.js';
+
+/**
+ * Estado global de la sesión en el cliente.
+ * Guarda el usuario devuelto por la API, lo restaura al recargar la página
+ * (pedido de #96: primero /me y, si no hay acceso válido, refresh + /me) y
+ * expone las acciones de registro, inicio y cierre de sesión.
+ */
+export const useAuthStore = create((set) => ({
+  user: null,
+  cargando: false,
+  iniciando: true,
+  error: null,
+
+  limpiarError: () => set({ error: null }),
+
+  registrar: async (datos) => {
+    set({ cargando: true, error: null });
+    try {
+      const { user } = await registrarApi(datos);
+      set({ user, cargando: false });
+      return user;
+    } catch (err) {
+      set({ cargando: false, error: err.message });
+      return null;
+    }
+  },
+
+  iniciarSesion: async (datos) => {
+    set({ cargando: true, error: null });
+    try {
+      const { user } = await loginApi(datos);
+      set({ user, cargando: false });
+      return user;
+    } catch (err) {
+      set({ cargando: false, error: err.message });
+      return null;
+    }
+  },
+
+  cerrarSesion: async () => {
+    set({ cargando: true, error: null });
+    try {
+      await logoutApi();
+    } catch {
+      // Aunque el servidor no responda, la sesión local se cierra igual.
+    }
+    set({ user: null, cargando: false });
+  },
+
+  restaurarSesion: async () => {
+    const primero = await obtenerMe();
+    if (primero.status === 200 && primero.user) {
+      set({ user: primero.user, iniciando: false });
+      return;
+    }
+    if (primero.status !== 401) {
+      set({ iniciando: false });
+      return;
+    }
+    try {
+      await refreshApi();
+    } catch {
+      set({ user: null, iniciando: false });
+      return;
+    }
+    const segundo = await obtenerMe();
+    if (segundo.status === 200 && segundo.user) {
+      set({ user: segundo.user, iniciando: false });
+      return;
+    }
+    set({ user: null, iniciando: false });
+  }
+}));

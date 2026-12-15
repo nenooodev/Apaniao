@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import BottomNav from '../../components/BottomNav.jsx';
+import SessionBadge from '../../components/SessionBadge.jsx';
+import { useAuthStore } from '../../store/authStore.js';
 import QuickAddSheet from './QuickAddSheet.jsx';
 import {
   DEFROST_ALERT,
@@ -27,6 +29,7 @@ function servingsLabel(servings) {
 export default function HomeDashboard() {
   const { alertDone, completeAlert, upcoming, addTupper } = useDashboard();
   const [sheetOpen, setSheetOpen] = useState(false);
+  const user = useAuthStore((state) => state.user);
 
   return (
     <div className="home-page">
@@ -34,10 +37,13 @@ export default function HomeDashboard() {
         <header className="home-header">
           <div className="home-header__text">
             <p className="home-header__date">{formatToday()}</p>
-            <h1 className="home-header__title">Hola, Lucía</h1>
+            <h1 className="home-header__title">
+              Hola, {user?.nombre ?? 'Lucía'}
+            </h1>
             <p className="home-header__subtitle">
               ¡Tienes la comida solucionada!
             </p>
+            <SessionBadge />
           </div>
 
           <button
