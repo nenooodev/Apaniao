@@ -13,6 +13,9 @@ export async function autenticar(req, res, next) {
     if (!user) {
       return res.status(401).json({ error: 'Usuario no encontrado' });
     }
+    if (user.activo === false) {
+      return res.status(401).json({ error: 'Cuenta desactivada' });
+    }
     req.user = user;
     next();
   } catch (err) {

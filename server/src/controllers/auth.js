@@ -56,6 +56,9 @@ export async function login(req, res) {
   if (!user || !(await user.compararPassword(password))) {
     return res.status(401).json({ error: 'Credenciales inválidas' });
   }
+  if (user.activo === false) {
+    return res.status(401).json({ error: 'Cuenta desactivada' });
+  }
   const accessToken = jwt.sign({ sub: user._id, rol: user.rol }, config.jwtAccessSecret, { expiresIn: config.jwtAccessTtl });
   const refreshToken = jwt.sign({ sub: user._id }, config.jwtRefreshSecret, { expiresIn: config.jwtRefreshTtl });
   setAuthCookies(res, accessToken, refreshToken);
@@ -72,6 +75,10 @@ export async function refresh(req, res) {
     const user = await User.findById(payload.sub);
     if (!user) {
       return res.status(401).json({ error: 'Usuario no encontrado' });
+    }
+    if (user.activo === false) {
+      clearAuthCookies(res);
+      return res.status(401).json({ error: 'Cuenta desactivada' });
     }
     // Rotación: nuevo refresh token
     const newAccess = jwt.sign({ sub: user._id, rol: user.rol }, config.jwtAccessSecret, { expiresIn: config.jwtAccessTtl });

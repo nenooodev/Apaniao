@@ -11,6 +11,7 @@ describe('Modelo User', () => {
     expect(paths).toContain('password');
     expect(paths).toContain('alergias');
     expect(paths).toContain('rol');
+    expect(paths).toContain('activo');
     expect(paths).toContain('createdAt');
     expect(paths).toContain('updatedAt');
   });
@@ -52,6 +53,22 @@ describe('Modelo User', () => {
       rol: 'root'
     });
     await expect(invalido.validate()).rejects.toThrow(/rol/);
+  });
+
+  it('activo es booleano, por defecto true y admite desactivar la cuenta', async () => {
+    const activoPath = User.schema.paths.activo;
+
+    expect(activoPath.instance).toBe('Boolean');
+    expect(activoPath.options.default).toBe(true);
+
+    const valido = new User({
+      nombre: 'Afri',
+      email: 'afri@example.com',
+      password: 'contraseña123',
+      activo: false
+    });
+    expect(valido.activo).toBe(false);
+    await expect(valido.validate()).resolves.toBeUndefined();
   });
 
   it('hashea la contraseña antes de guardar y permite compararla', async () => {
