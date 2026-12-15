@@ -5,6 +5,11 @@ import {
   eliminarProducto,
   fetchListaCompra
 } from '../../api/listaCompra.js';
+import { useAuthStore } from '../../store/authStore.js';
+import {
+  readOfflineList,
+  saveOfflineList
+} from '../../store/offlineShoppingList.js';
 import { mapearProducto, parseCantidad } from './productMapping.js';
 
 const FEEDBACK_MS = 4000;
@@ -17,9 +22,13 @@ const FEEDBACK_MS = 4000;
  * feedback: { type: 'success' | 'error', text } | null
  */
 export function useShoppingList() {
+  const user = useAuthStore((state) => state.user);
+  const userId = user?.id;
   const [products, setProducts] = useState([]);
+  const [ownerId, setOwnerId] = useState(userId);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [offline, setOffline] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [savingId, setSavingId] = useState(null);
   const [feedback, setFeedback] = useState(null);
@@ -39,10 +48,23 @@ export function useShoppingList() {
       .then((productos) => {
         if (!active) return;
         setProducts(productos.map(mapearProducto));
+        setOwnerId(userId);
+        setOffline(false);
         setError('');
       })
       .catch((err) => {
         if (!active) return;
+        if (err.code === 'NETWORK_ERROR' && userId) {
+          const snapshot = readOfflineList(userId);
+          setProducts(snapshot?.products ?? []);
+          setOwnerId(userId);
+          setOffline(true);
+          setError(snapshot ? '' : 'Sin conexión y sin lista guardada. Conéctate para cargar tu lista.');
+          return;
+        }
+        setProducts([]);
+        setOwnerId(userId);
+        setOffline(false);
         setError(err.message);
       })
       .finally(() => {
@@ -52,7 +74,16 @@ export function useShoppingList() {
     return () => {
       active = false;
     };
-  }, [reloadKey]);
+  }, [reloadKey, userId]);
+
+  const readOnly = offline || (user?.offline && loading) || ownerId !== userId;
+  const visibleProducts = ownerId === userId ? products : [];
+
+  useEffect(() => {
+    if (userId && ownerId === userId && !offline && !loading && !error) {
+      saveOfflineList(userId, products);
+    }
+  }, [userId, ownerId, products, offline, loading, error]);
 
   function reload() {
     setLoading(true);
@@ -62,6 +93,7 @@ export function useShoppingList() {
   }
 
   async function addProduct({ name, quantity = '1 ud', note = '' }) {
+    if (readOnly) throw new Error('La copia sin conexión es de solo lectura.');
     const { cantidad, unidad } = parseCantidad(quantity);
 
     setFeedback(null);
@@ -79,6 +111,7 @@ export function useShoppingList() {
   }
 
   async function toggleProduct(id) {
+    if (readOnly) return;
     const product = products.find((item) => item.id === id);
 
     if (!product || savingId) return;
@@ -110,6 +143,7 @@ export function useShoppingList() {
   }
 
   async function removeProduct(id) {
+    if (readOnly) return;
     const product = products.find((item) => item.id === id);
 
     if (!product || savingId) return;
@@ -133,9 +167,11 @@ export function useShoppingList() {
   }
 
   return {
-    products,
+    products: visibleProducts,
     loading,
     error,
+    offline,
+    readOnly,
     reload,
     savingId,
     feedback,

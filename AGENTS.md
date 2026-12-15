@@ -3,6 +3,31 @@
 Instrucciones para el agente de OpenCode que trabaja en este repositorio.
 El método de trabajo obligatorio del estudio está en la skill `metodo-dawfs`.
 
+## TDD — forma de trabajar (junto a `metodo-dawfs`)
+
+- Carga **siempre** `test-driven-development` y `vitest-skill`
+  (`.opencode/skills/<nombre>/SKILL.md`) antes de implementar, corregir un bug o
+  refactorizar comportamiento. Carga además `webapp-testing` para tests E2E o de
+  navegador (Playwright). Si una no carga, avisa y espera; no sigas sin ella.
+- Toda feature o bugfix sigue **red → green → refactor**: (1) escribe primero un
+  test que falla por el comportamiento esperado, incluido un caso de error o de
+  permiso denegado; (2) código mínimo para pasarlo; (3) refactoriza con la suite
+  en verde. Sin test en rojo previo no hay feature terminada.
+- Vitest es el runner (`npm test` en `client/` y `server/`). Si falta en un
+  proyecto, instálalo como dependencia de desarrollo (`npm install --save-dev vitest`).
+  La documentación o configuración sin cambio de comportamiento queda exenta del ciclo.
+- Los tests se organizan **siempre como los ya existentes**: en `client/test/` y
+  `server/test/` (nunca en `src/`), fichero `*.test.js(x)` nombrado por
+  funcionalidad o módulo (`health`, `listaCompra.model`), imports explícitos de
+  `vitest`, y casos con nombre descriptivo del comportamiento, error incluido.
+- Cliente: jsdom (config en `client/vite.config.js`), React Testing Library,
+  `afterEach(cleanup)` (+ `vi.unstubAllGlobals()` si se stubbea `fetch`) y
+  consultas por rol/texto. Servidor: `supertest` contra `src/app.js` (sin puerto
+  fijo; no necesita skill propia, basta `vitest-skill`), `vi.mock`/`vi.hoisted`
+  de la persistencia (`mongoose`/modelos) y validación real del esquema con
+  `vi.importActual` cuando aplique. Los E2E de navegador van con
+  `webapp-testing` (Playwright), fuera de la suite Vitest.
+
 ## Proyecto
 
 Apañao es una app fullstack (stack MERN: MongoDB, Express, React, Node) para ayudar
@@ -22,7 +47,8 @@ a estudiantes y jóvenes que viven solos a gestionar su alimentación diaria
 - Servidor: `npm run dev` (nodemon) / `npm start`; cliente: `npm run dev` / `npm run build` / `npm run preview`.
 - Verificación: desde el/los proyecto(s) afectado(s), `npm test` y `npm run lint`.
   Cada cambio de API debe cubrir el caso correcto y al menos un error o denegación
-  de permisos de la issue.
+  de permisos de la issue. El workflow `.github/workflows/test.yml` ejecuta lo
+  mismo en CI para `client/` y `server/` en `push`/`pull_request` a `main`/`develop`.
 - Salud: `GET /api/health` → `200` si la base de datos responde, `503` si no.
 
 ## Entorno
@@ -59,7 +85,8 @@ Si no puedes cargarla, avisa al estudio y espera a que esté disponible antes de
 - Ante un fallo: investigar la causa, proponer el arreglo mínimo en `[PLAN]` y esperar.
 - Cierre con `[COMPROBACIÓN]`: mostrar el cambio, recorrer el flujo real del dato,
   `npm test` y `npm run lint` en los proyectos afectados, probar el caso de error,
-  enseñar y comprobar que se entiende; cerrar con pregunta de defensa.
+  **actualizar `ESTADO.md`**, enseñar y comprobar que se entiende; cerrar con
+  pregunta de defensa.
 
 ## Git y permisos
 
@@ -79,11 +106,15 @@ Si no puedes cargarla, avisa al estudio y espera a que esté disponible antes de
   código, rutas y mensajes de commit en inglés. Un fichero del proyecto sirve de ejemplo
   de estilo.
 
-## Estado actual del repositorio
+## Estado y seguimiento — `ESTADO.md`
 
-- Fase de documentación/propuesta: aún no hay código fuente, tests ni CI en el árbol
-  (solo `README.md`, `client/README.md`, `server/README.md`, `docs/`, `.github/ISSUE_TEMPLATE`
-  y `.opencode/`). Los scripts de npm son los previstos en los READMEs.
+- `ESTADO.md` (raíz) es la **fuente única de progreso**; este archivo no describe
+  el estado del repo. Al empezar cualquier tarea, léelo junto a la issue y al
+  sprint activo. Forma de trabajar obligatoria junto a `metodo-dawfs` y TDD.
+- Al terminar **cualquier objetivo** (y al detectar un bloqueo), actualiza
+  `ESTADO.md` en el mismo trozo: objetivo/issue, estado (`Pendiente`, `En curso`,
+  `Verificado`, `Bloqueado`), evidencia comprobable (test, PR/commit, comando) y
+  siguiente paso. Sin evidencia no se marca `Verificado`.
 - Langfuse: registro activado por proyecto en `.opencode/opencode.json`
   (`@langfuse/opencode-observability-plugin@0.7.0`); clave personal en
   `~/.config/opencode/opencode-langfuse.json`.
@@ -91,5 +122,5 @@ Si no puedes cargarla, avisa al estudio y espera a que esté disponible antes de
 
 ## Referencias
 
-- `README.md`, `client/README.md`, `server/README.md`, `docs/CONTRATO.md`,
-  `docs/PROPUESTA.md`, `docs/propuesta/` y `docs/sprints/sprint1.md`.
+- `ESTADO.md`, `README.md`, `client/README.md`, `server/README.md`, `docs/CONTRATO.md`,
+  `docs/PROPUESTA.md`, `docs/propuesta/`, `docs/sprint3.md` y `docs/sprints/sprint1.md`.

@@ -1,0 +1,133 @@
+.perfil-page {
+  display: grid;
+  justify-content: center;
+  align-content: start;
+  gap: 16px;
+  padding: var(--space-lg, 24px) var(--space-md, 16px);
+}
+
+.perfil-card {
+  width: min(100%, 480px);
+  padding: 24px;
+  border-radius: var(--radius-lg, 16px);
+  background: var(--surface);
+  color: var(--on-surface);
+}
+
+.perfil-title {
+  margin: 0 0 16px;
+  font-size: 24px;
+}
+
+.perfil-subtitle {
+  margin: 24px 0 8px;
+  font-size: 16px;
+}
+
+.perfil-error {
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--error-container, #ffe0e0);
+  color: var(--on-error-container, #8b0000);
+}
+
+.perfil-form {
+  display: grid;
+  gap: 16px;
+}
+
+.perfil-field {
+  display: grid;
+  gap: 6px;
+}
+
+.perfil-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.perfil-input,
+.perfil-select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--outline, #767676);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--on-surface);
+  font: inherit;
+}
+
+.perfil-alergenos {
+  width: min(100%, 480px);
+  padding: 24px;
+  border-radius: var(--radius-lg, 16px);
+  background: var(--surface);
+  color: var(--on-surface);
+}
+
+.perfil-alergenos-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 12px;
+}
+
+.perfil-submit,
+.perfil-button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: var(--radius-full, 999px);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.perfil-submit:disabled,
+.perfil-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.perfil-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.perfil-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 4px 12px;
+  border-radius: var(--radius-full, 999px);
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+  font-size: 13px;
+}
+
+.perfil-chip-remove {
+  border: 0;
+  border-radius: var(--radius-full, 999px);
+  background: transparent;
+  color: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.perfil-chip-remove:hover,
+.perfil-chip-remove:focus-visible {
+  background: var(--secondary, #d7ccc8);
+  outline: none;
+}
+
+.perfil-empty {
+  margin: 0;
+  font-size: 14px;
+  opacity: 0.8;
+}

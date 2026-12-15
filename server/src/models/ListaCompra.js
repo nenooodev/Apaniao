@@ -2,6 +2,11 @@ import mongoose from 'mongoose';
 
 const listaCompraSchema = new mongoose.Schema(
   {
+    usuario: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: [true, 'El usuario es obligatorio']
+    },
     nombre: {
       type: String,
       required: [true, 'El nombre es obligatorio'],
@@ -25,6 +30,11 @@ const listaCompraSchema = new mongoose.Schema(
     unidad: {
       type: String,
       default: 'ud'
+    },
+    origen: {
+      type: String,
+      default: 'manual',
+      trim: true
     }
   },
   { timestamps: true, collection: 'listaCompra' }

@@ -1,4 +1,5 @@
 const LISTA_COMPRA_URL = '/api/lista-compra';
+const CSRF_URL = `${LISTA_COMPRA_URL}/csrf`;
 
 async function leerJson(res) {
   try {
@@ -17,9 +18,11 @@ async function peticion(url, opciones, mensajePorDefecto) {
   let res;
 
   try {
-    res = opciones ? await fetch(url, opciones) : await fetch(url);
+    res = await fetch(url, { ...opciones, credentials: 'include' });
   } catch {
-    throw new Error('No se pudo conectar con el servidor.');
+    const error = new Error('No se pudo conectar con el servidor.');
+    error.code = 'NETWORK_ERROR';
+    throw error;
   }
 
   const datos = await leerJson(res);
@@ -33,6 +36,18 @@ async function peticion(url, opciones, mensajePorDefecto) {
   }
 
   return datos;
+}
+
+async function obtenerTokenCsrf() {
+  const datos = await peticion(
+    CSRF_URL,
+    undefined,
+    'No se pudo verificar la sesión para cambiar la lista.'
+  );
+  if (typeof datos?.token !== 'string') {
+    throw new Error('No se pudo verificar la sesión para cambiar la lista.');
+  }
+  return datos.token;
 }
 
 /**
@@ -54,11 +69,12 @@ export async function fetchListaCompra() {
  * Recibe los campos del modelo: nombre, cantidad (numero) y unidad.
  */
 export async function crearProducto({ nombre, cantidad, unidad }) {
+  const token = await obtenerTokenCsrf();
   return peticion(
     LISTA_COMPRA_URL,
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token },
       body: JSON.stringify({ nombre, cantidad, unidad })
     },
     'No se pudo añadir el producto.'
@@ -70,11 +86,12 @@ export async function crearProducto({ nombre, cantidad, unidad }) {
  * Devuelve el producto actualizado por el servidor.
  */
 export async function actualizarComprado(id, comprado) {
+  const token = await obtenerTokenCsrf();
   return peticion(
     `${LISTA_COMPRA_URL}/${id}`,
     {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token },
       body: JSON.stringify({ comprado })
     },
     'No se pudo actualizar el producto.'
@@ -85,9 +102,10 @@ export async function actualizarComprado(id, comprado) {
  * Elimina un producto de la lista.
  */
 export async function eliminarProducto(id) {
+  const token = await obtenerTokenCsrf();
   return peticion(
     `${LISTA_COMPRA_URL}/${id}`,
-    { method: 'DELETE' },
+    { method: 'DELETE', headers: { 'X-CSRF-Token': token } },
     'No se pudo eliminar el producto.'
   );
 }

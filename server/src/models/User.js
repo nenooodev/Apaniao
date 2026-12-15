@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
+import { CATALOGO_ALERGENOS } from '../validators/alergenos.js';
 
 const userSchema = new mongoose.Schema(
   {
@@ -24,17 +25,32 @@ const userSchema = new mongoose.Schema(
       minlength: 6
     },
     alergias: {
-      type: [String],
-      default: []
+      type: [{
+        type: String,
+        enum: Object.keys(CATALOGO_ALERGENOS)
+      }],
+      default: [],
+      validate: {
+        validator: (alergias) => new Set(alergias).size === alergias.length,
+        message: 'No se puede repetir un alérgeno'
+      }
+    },
+    rol: {
+      type: String,
+      enum: ['user', 'admin'],
+      default: 'user'
+    },
+    activo: {
+      type: Boolean,
+      default: true
     }
   },
   { timestamps: true }
 );
 
-userSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) return next();
+userSchema.pre('save', async function () {
+  if (!this.isModified('password')) return;
   this.password = await bcrypt.hash(this.password, 10);
-  next();
 });
 
 userSchema.methods.compararPassword = async function (candidata) {

@@ -2,6 +2,11 @@
 
 Registro de decisiones con consecuencias del proyecto (método DAWFS).
 
+## 2026-12-09 · #55-58 · Estrategia JWT y registro
+
+El equipo elige **access token (15 min) + refresh token (7 días) en cookies httpOnly** con rotación de refresh token, por ser el estándar seguro y enseñable. Registro valida solo `nombre`, `email`, `password`; `alergias` se configura en perfil.
+Ayuda de la IA: comparó tres patrones y recomendó el usado en producción.
+
 ## 2026-12-01 · #health-503 · Estado degradado de la API
 
 El estudio eligió (1) mantener el `ping` real a MongoDB (`mongoose.connection.db.command({ ping: 1 })`) además de comprobar `readyState === 1` en `/api/health`, porque `readyState` solo refleja el último estado en memoria por Mongoose y el ping detecta al instante una base caída en caliente, sin falsos positivos; y (2) que el servidor arranque aunque MongoDB esté caído al inicio (registrando el error en consola, sin `process.exit(1)`, y con reintento de conexión), para poder demostrar el HTTP 503 de punta a punta con Express levantado y MongoDB parado, tanto en caída en caliente como en arranque sin base.
@@ -43,3 +48,70 @@ El estudio eligió un diálogo propio (`ConfirmDialog`) en lugar de `window.conf
 
 Ayuda de la IA: implementó el diálogo reutilizando los estilos de la hoja, conectó `PATCH` y `DELETE` con estados de guardado y comparó el coste de `window.confirm` frente al componente propio.
 
+## 2026-12-15 · #96 · Restaurar la sesión al recargar
+
+Afri eligió `GET /api/auth/me` protegido por `autenticar` para recuperar al usuario al recargar, reutilizando el middleware y manteniendo `{ ok: true }` en `refresh`; si el access expiró, el cliente llama a `refresh` y repite `me`. Consideró que `refresh` devuelva el usuario (rota siempre al recargar y mezcla renovar con identificar) y que `me` renueve dentro del servidor (un `GET` con efecto secundario).
+
+Ayuda de la IA: comparó las tres opciones, su coste en peticiones y su encaje con el contrato actual. Detectó además que `User.js` no tenía campo `rol` aunque el controller y `esAdmin` ya lo usaban, así que se añadió con enum `['user', 'admin']` y default `'user'` en este mismo trozo.
+
+## 2026-12-15 · #80 · Protección de rutas
+
+Afri eligió guards explícitos: `PrivateRoute` para `/` y `/lista-compra`, y `GuestRoute` para `/login` y `/registro`, con `Navigate replace` y sin redirigir mientras `iniciando === true`. `/estado` queda pública. Consideró conservar la ruta intentada tras el login, que deja como mejora futura, y un guard global por `pathname`, innecesariamente complejo para las rutas actuales.
+
+Ayuda de la IA: comparó ambas alternativas, su coste de mantenimiento y los riesgos de bucles o flashes durante la restauración de sesión.
+
+## 2026-12-15 · #110/#117 · Estrategia de pruebas de autenticación
+
+Afri eligió Supertest con el modelo `User` mockeado, siguiendo el patrón de `listaCompra.test.js`: las rutas, controladores, middleware, JWT y cookies son reales; solo se simula la persistencia. Para los datos inválidos se aplicará la validación real del esquema de Mongoose. Consideró MongoDB en memoria, descartado por añadir una dependencia, y una base de pruebas en Atlas, descartada por requerir credenciales y ser menos reproducible.
+
+Ayuda de la IA: comparó las opciones y su cobertura sobre persistencia real, índices y hash de contraseñas.
+
+## 2026-12-15 · #110/#117 · Integración con MongoDB temporal
+
+Afri eligió `mongodb-memory-server` para probar la autenticación contra una base de datos temporal y aislada, con usuarios ficticios; al finalizar se cierra la conexión y se elimina la base. Consideró lanzar el `mongod` local con un directorio temporal, dependiente del binario instalado y con limpieza manual, y usar una base `*_test` en Atlas, que requiere credenciales y presenta riesgo de datos residuales.
+
+Ayuda de la IA: comparó las opciones por aislamiento, reproducibilidad, mantenimiento y riesgo para la base compartida.
+
+## 2026-12-15 · #110/#117 · Comprobación E2E local con MongoDB temporal
+
+Afri eligió `mongodb-memory-server` también para la comprobación manual completa: un lanzador local levanta la base temporal, pasa su URI y secretos JWT efímeros por variables de entorno al backend, y Vite sirve el frontend con su proxy a `127.0.0.1:3000`. Nada de ello se guarda en el repo ni toca Atlas. Consideró el `mongod` local con directorio temporal, dependiente del binario instalado y con limpieza manual, y Atlas con usuario desechable, que toca la base compartida y exige limpieza posterior.
+
+Ayuda de la IA: verificó que `server/src/config/env.js` lee el entorno al importar, por lo que el lanzador debe fijar las variables antes de cargar `server.js`, y que el cliente usa rutas relativas con proxy, sin necesitar `client/.env`.
+
+## 2026-12-15 · #179 · Gestión administrativa de usuarios
+
+Manu eligió tres acciones administrativas (listar usuarios, cambiar rol entre `user`/`admin` y activar/desactivar con `activo: Boolean` en `User.js`), con desactivación que bloquea login, refresh y sesión activa (401/403) aunque el JWT siga sin caducar. Motivo: cumple §8.5 y §8.6 sin dejar referencias huérfanas en MongoDB ni disparar el alcance en un sprint corto, y evita que un usuario recién desactivado siga operando con su cookie. Fuera de alcance: editar perfil/contraseña ajenos y borrado físico.
+
+Ayuda de la IA: comparó soft-disable vs borrado físico vs CRUD ampliado y planteó la semántica de `activo` en el flujo de autenticación.
+
+## 2026-12-15 · #181 · Lista de la compra personal y PWA
+
+Antonio eligió usar el login existente para que cada persona vea y modifique solo su lista, también al cambiar de dispositivo. Consideró una lista local sin cuenta y una lista compartida, pero ninguna cumple ese objetivo. Los productos de prueba anteriores sin propietario no se atribuyen a ninguna cuenta ni se muestran en listas personales; su borrado exige identificar antes la base y los registros concretos.
+
+Como primer resultado PWA, Antonio eligió poder leer sin conexión la última lista cargada porque una aplicación instalable que no muestra la compra no aporta valor en el supermercado. La copia será de solo lectura y no se guardarán respuestas privadas en la caché del Service Worker. Antes de guardar la copia en el dispositivo habrá que acordar y probar su separación por usuario y el borrado al cerrar sesión o cambiar de cuenta, ajustando con el equipo el criterio del sprint. La API debe aislar los datos antes de habilitar este resultado.
+
+Ayuda de la IA: comparó login, datos locales y lista compartida, identificó el acceso público a la API y el riesgo de filtrar datos entre cuentas o de cachear respuestas privadas.
+
+## 2026-12-15 · #181 · Token CSRF de la lista
+
+Antonio eligió un endpoint que entrega un token CSRF ligado a la sesión para proteger los cambios en la lista de la compra. Acepta una petición adicional porque el coste es pequeño para Apañao y prefiere evitar almacenamiento nuevo y la complejidad de una cookie adicional. El JWT identifica al usuario; el token CSRF se envía en `X-CSRF-Token` con POST, PATCH y DELETE. Esta decisión no extiende la protección a otros módulos.
+
+Ayuda de la IA: explicó que CORS y la cookie JWT por sí solos no evitan los cambios iniciados desde otra web, y comparó token por endpoint, almacenamiento de tokens en servidor y cookie adicional.
+
+## 2026-12-15 · #183 · Icono y alcance de la PWA
+
+Antonio eligió una fiambrera de formas sólidas y pocos detalles para el icono instalable, porque debe funcionar como logo reconocible en móvil y no como ilustración. Descartó una olla y una fiambrera ilustrada. Eligió una sola issue y PR para la instalación y la lectura offline de la última lista personal; la copia será de solo lectura y no mostrará datos de otra cuenta.
+
+Ayuda de la IA: comparó la legibilidad a tamaños pequeños y el coste de dividir la entrega en dos issues frente a mantenerla en una.
+
+## 2026-12-15 · #183 · Identidad y copia offline por cuenta
+
+Antonio eligió guardar la última lista en almacenamiento local separada por cuenta, por ser simple y funcional. La identidad mínima de la última sesión online se conserva al cerrar la app sin salir; al pulsar «Salir» o iniciar sesión con otra cuenta se borra la copia anterior. Un fallo de conexión permite recuperar solo esa identidad local, nunca un `401` o una denegación explícita. No se guardan roles, email ni credenciales como identidad offline; no concede permisos ante la API. Esta protección no sustituye al bloqueo del dispositivo: alguien con acceso a un móvil desbloqueado podría leer el almacenamiento local.
+
+Ayuda de la IA: distinguió caché pública del Service Worker y copia privada por cuenta, y comparó un PIN adicional con la solución local elegida.
+
+## 2026-12-15 · #179 · El administrador no se gestiona a sí mismo
+
+Manu eligió bloquear con `400` cualquier cambio de rol o de estado sobre la propia cuenta, cuando el `:id` coincide con el administrador autenticado: ni el self-degrade a `user`, ni el no-op de subirse a `admin`, ni la auto-desactivación. Motivo: si ya es `admin`, enviarse `admin` no tiene sentido y `user` es self-degrade; y desactivarse a sí mismo dejaría al administrador fuera del sistema al aplicarse la semántica 2 de la desactivación. Así se simplifican el controlador y la UI.
+
+Ayuda de la IA: comparó bloquear solo el degrade frente a bloquear cualquier self-cambio y señaló el riesgo de auto-bloqueo cuando la desactivación revoca la sesión.

@@ -56,6 +56,14 @@ La skill elegida para **aplicar las buenas prácticas de seguridad** en el desar
 - **Licencia:** No especificada en el repositorio
 - **Por qué la elegimos:** aplicar buenas prácticas de seguridad (secure-by-default) en el código, con revisiones específicas por lenguaje/framework y modo pasivo de detección de vulnerabilidades.
 
+### TDD y tests — `test-driven-development`, `vitest-skill`, `webapp-testing`
+
+Skills obligatorias junto a `metodo-dawfs` para trabajar con TDD (ver `AGENTS.md`).
+
+- **`test-driven-development`** — Origen: [`mouadja02/skills`](https://github.com/mouadja02/skills) (commit `0be37bf348fa4c6e8704b6129cb0de90232ba2db`), a su vez de Addy Osmani. Licencia: MIT. Por qué: impone el ciclo red → green → refactor y escribir el test antes que el código.
+- **`vitest-skill`** — Origen: [`LambdaTest/agent-skills`](https://github.com/LambdaTest/agent-skills) (commit `255b20e66d02f44c40c832b7712272ce76b9fd81`). Licencia: no especificada en el skill. Por qué: patrones de Vitest (`vi.mock`, `vi.stubGlobal`, Testing Library) que ya usa la suite del proyecto, incluida la integración con `supertest` en servidor.
+- **`webapp-testing`** — Origen: [`anthropics/skills`](https://github.com/anthropics/skills) (commit `c82f95bc9d46711013adb11f692bcd915f559ce0`). Licencia: Apache-2.0. Por qué: tests E2E de navegador con Playwright para verificar flujos completos frontend→API.
+
 ## Otras skills relacionadas ya instaladas
 
 - `metodo-dawfs`: obligatoria para todo el equipo (flujo de trabajo DAWFS).
