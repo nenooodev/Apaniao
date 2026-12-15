@@ -6,7 +6,7 @@ El método de trabajo obligatorio del estudio está en la skill `metodo-dawfs`.
 ## TDD — forma de trabajar (junto a `metodo-dawfs`)
 
 - Carga **siempre** `test-driven-development` y `vitest-skill`
-  (`.agents/skills/<nombre>/SKILL.md`) antes de implementar, corregir un bug o
+  (`.opencode/skills/<nombre>/SKILL.md`) antes de implementar, corregir un bug o
   refactorizar comportamiento. Carga además `webapp-testing` para tests E2E o de
   navegador (Playwright). Si una no carga, avisa y espera; no sigas sin ella.
 - Toda feature o bugfix sigue **red → green → refactor**: (1) escribe primero un

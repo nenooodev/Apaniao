@@ -35,7 +35,7 @@ Apañao como PWA instalable, desplegado con HTTPS. Detalle y DoD:
 | 6 | Usuario normal sin acceso admin: 403 (§8.6) | P1 | Pendiente | Sin autorización por roles en servidor | NEW-QA-01: test permitido/denegado por rol |
 | 7 | PWA instalable y standalone (§8.8) | P1 | Pendiente | Sin manifest, Service Worker ni plugin PWA en `client/` | NEW-PWA-01/02, NEW-QA-02 (Antonio) |
 | 8 | Despliegue con HTTPS y variables de producción (§8.9) | P0 | Pendiente | Sin evidencia de despliegue verificado en el repo | #120–#130: comprobar flujo completo desplegado |
-| 9 | Workflow TDD + seguimiento (esta issue) | — | En curso | Skills `test-driven-development`, `vitest-skill` y `webapp-testing` (E2E) en `.agents/skills/` (+`skills-lock.json`); Vitest ya en `devDependencies` de `client/` y `server/`; CI en `.github/workflows/test.yml` (`lint`+`test` de ambos proyectos); `npm test`/`lint` en verde | Revisar y mergear este cambio; desde aquí, TDD y actualizar este archivo en cada `[COMPROBACIÓN]` |
+| 9 | Workflow TDD + seguimiento (esta issue) | — | En curso | Skills `test-driven-development`, `vitest-skill` y `webapp-testing` (E2E) en `.opencode/skills/` (origen y commit en `.opencode/skills/FUENTES.md`); Vitest ya en `devDependencies` de `client/` y `server/`; CI en `.github/workflows/test.yml` (`lint`+`test` de ambos proyectos); `npm test`/`lint` en verde | Revisar y mergear este cambio; desde aquí, TDD y actualizar este archivo en cada `[COMPROBACIÓN]` |
 
 ## Base de partida verificada (2026-12-15)
 
@@ -57,4 +57,4 @@ Apañao como PWA instalable, desplegado con HTTPS. Detalle y DoD:
 | Fecha | Cambio | Evidencia |
 |---|---|---|
 | 2026-12-15 | Creado `ESTADO.md` desde `docs/sprint3.md`; `AGENTS.md` pasa a TDD + `metodo-dawfs` + este archivo; skills instaladas; `origin/main` integrado en la rama actual | [#174](https://github.com/nenooodev/Apaniao/issues/174); `npm test` y `npm run lint` en verde en `client/` (36 tests) y `server/` (40 tests) |
-| 2026-12-15 | Añadidos workflow CI de tests y skill `webapp-testing` (E2E); la organización existente de tests (`client/test/`, `server/test/`, `supertest`+mocks) queda fijada como norma en `AGENTS.md` | `.github/workflows/test.yml`; `.agents/skills/webapp-testing/`; YAML validado y `npm test`/`npm run lint` en verde en ambos proyectos |
+| 2026-12-15 | Añadidos workflow CI de tests y skill `webapp-testing` (E2E); la organización existente de tests (`client/test/`, `server/test/`, `supertest`+mocks) queda fijada como norma en `AGENTS.md` | `.github/workflows/test.yml`; `.opencode/skills/webapp-testing/`; YAML validado y `npm test`/`npm run lint` en verde en ambos proyectos |
