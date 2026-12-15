@@ -145,7 +145,7 @@ describe('GET /api/lista-compra', () => {
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ productos });
     expect(ListaCompra.find).toHaveBeenCalledTimes(1);
-    expect(ListaCompra.find).toHaveBeenCalledWith({ usuario: mocks.USUARIO_ID });
+    expect(ListaCompra.find).toHaveBeenCalledWith({ usuario: USER_ID });
   });
 
   it('responde 500 con mensaje JSON cuando falla la base de datos', async () => {
@@ -192,7 +192,7 @@ describe('POST /api/lista-compra', () => {
       expect.objectContaining({
         nombre: 'Leche',
         cantidad: 2,
-        usuario: mocks.USUARIO_ID
+        usuario: USER_ID
       })
     );
   });
@@ -208,7 +208,7 @@ describe('POST /api/lista-compra', () => {
       });
 
     const datos = ListaCompra.create.mock.calls[0][0];
-    expect(datos.usuario).toBe(mocks.USUARIO_ID);
+    expect(datos.usuario).toBe(USER_ID);
     expect(datos).not.toHaveProperty('comprado');
   });
 

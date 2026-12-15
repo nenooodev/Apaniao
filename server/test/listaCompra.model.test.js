@@ -1,5 +1,4 @@
 import { describe, it, expect } from 'vitest';
-import mongoose from 'mongoose';
 import ListaCompra from '../src/models/ListaCompra.js';
 const USER_ID = '507f1f77bcf86cd799439012';
 

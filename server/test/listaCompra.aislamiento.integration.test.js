@@ -32,6 +32,12 @@ async function registrar(datos) {
   return agente;
 }
 
+async function csrfDe(agente) {
+  const res = await agente.get('/api/lista-compra/csrf');
+  expect(res.status).toBe(200);
+  return res.body.token;
+}
+
 beforeAll(async () => {
   mongoServer = await MongoMemoryServer.create();
   await mongoose.connect(mongoServer.getUri());
@@ -56,15 +62,20 @@ describe('Aislamiento de la lista de la compra (#101/#102/#105/#117)', () => {
     const a = await registrar(USUARIO_A);
     const b = await registrar(USUARIO_B);
     const duenoA = await User.findOne({ email: USUARIO_A.email });
+    const tokenA = await csrfDe(a);
+    const tokenB = await csrfDe(b);
 
     const leche = await a
       .post('/api/lista-compra')
+      .set('X-CSRF-Token', tokenA)
       .send({ nombre: 'Leche', cantidad: 2, unidad: 'l' });
     const arroz = await a
       .post('/api/lista-compra')
+      .set('X-CSRF-Token', tokenA)
       .send({ nombre: 'Arroz', cantidad: 1, unidad: 'kg' });
     await b
       .post('/api/lista-compra')
+      .set('X-CSRF-Token', tokenB)
       .send({ nombre: 'Aceite', cantidad: 1, unidad: 'l' });
     await ListaCompra.create({
       nombre: 'Huerfano',
@@ -91,16 +102,22 @@ describe('Aislamiento de la lista de la compra (#101/#102/#105/#117)', () => {
   it('devuelve 404 si otra cuenta intenta marcar o borrar un producto ajeno y no lo modifica', async () => {
     const a = await registrar(USUARIO_A);
     const b = await registrar(USUARIO_B);
+    const tokenA = await csrfDe(a);
+    const tokenB = await csrfDe(b);
 
     const creado = await a
       .post('/api/lista-compra')
+      .set('X-CSRF-Token', tokenA)
       .send({ nombre: 'Leche', cantidad: 2 });
     const id = creado.body._id;
 
     const parche = await b
       .patch(`/api/lista-compra/${id}`)
+      .set('X-CSRF-Token', tokenB)
       .send({ comprado: true });
-    const borrado = await b.delete(`/api/lista-compra/${id}`);
+    const borrado = await b
+      .delete(`/api/lista-compra/${id}`)
+      .set('X-CSRF-Token', tokenB);
 
     expect(parche.status).toBe(404);
     expect(parche.body).toEqual({ error: 'Producto no encontrado' });
@@ -139,13 +156,16 @@ describe('Aislamiento de la lista de la compra (#101/#102/#105/#117)', () => {
     const duenoA = await User.findOne({ email: USUARIO_A.email });
     const duenoB = await User.findOne({ email: USUARIO_B.email });
 
-    const res = await a.post('/api/lista-compra').send({
-      nombre: 'Leche',
-      cantidad: 2,
-      unidad: 'l',
-      usuario: String(duenoB._id),
-      comprado: true
-    });
+    const res = await a
+      .post('/api/lista-compra')
+      .set('X-CSRF-Token', await csrfDe(a))
+      .send({
+        nombre: 'Leche',
+        cantidad: 2,
+        unidad: 'l',
+        usuario: String(duenoB._id),
+        comprado: true
+      });
 
     expect(res.status).toBe(201);
     expect(res.body).toMatchObject({ nombre: 'Leche', comprado: false, origen: 'manual' });
@@ -157,14 +177,17 @@ describe('Aislamiento de la lista de la compra (#101/#102/#105/#117)', () => {
 
   it('persiste el estado comprado y lo conserva al volver a consultar la lista', async () => {
     const a = await registrar(USUARIO_A);
+    const tokenA = await csrfDe(a);
 
     const creado = await a
       .post('/api/lista-compra')
+      .set('X-CSRF-Token', tokenA)
       .send({ nombre: 'Leche', cantidad: 2 });
     const id = creado.body._id;
 
     const cambio = await a
       .patch(`/api/lista-compra/${id}`)
+      .set('X-CSRF-Token', tokenA)
       .send({ comprado: true });
     expect(cambio.status).toBe(200);
     expect(cambio.body.comprado).toBe(true);
