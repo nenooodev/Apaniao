@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import request from 'supertest';
-import app from '../src/app.js';
 
 vi.mock('mongoose', () => {
   const connection = {
@@ -9,12 +8,17 @@ vi.mock('mongoose', () => {
       command: vi.fn().mockResolvedValue({ ok: 1 })
     }
   };
+  const Schema = vi.fn().mockImplementation(function() {
+    this.pre = vi.fn();
+    this.methods = {};
+  });
   return {
-    default: { connection, Schema: vi.fn(), model: vi.fn() },
+    default: { connection, Schema, model: vi.fn() },
     connection
   };
 });
 
+import app from '../src/app.js';
 import mongoose from 'mongoose';
 
 beforeEach(() => {

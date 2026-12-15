@@ -10,6 +10,7 @@ describe('Modelo User', () => {
     expect(paths).toContain('email');
     expect(paths).toContain('password');
     expect(paths).toContain('alergias');
+    expect(paths).toContain('rol');
     expect(paths).toContain('createdAt');
     expect(paths).toContain('updatedAt');
   });
@@ -28,6 +29,29 @@ describe('Modelo User', () => {
 
   it('alergias tiene valor por defecto []', () => {
     expect(User.schema.paths.alergias.options.default).toEqual([]);
+  });
+
+  it('rol tiene por defecto user y solo admite user o admin', async () => {
+    const rolPath = User.schema.paths.rol;
+
+    expect(rolPath.options.default).toBe('user');
+    expect(rolPath.options.enum).toEqual(['user', 'admin']);
+
+    const valido = new User({
+      nombre: 'Afri',
+      email: 'afri@example.com',
+      password: 'contraseña123'
+    });
+    expect(valido.rol).toBe('user');
+    await expect(valido.validate()).resolves.toBeUndefined();
+
+    const invalido = new User({
+      nombre: 'Afri',
+      email: 'afri@example.com',
+      password: 'contraseña123',
+      rol: 'root'
+    });
+    await expect(invalido.validate()).rejects.toThrow(/rol/);
   });
 
   it('hashea la contraseña antes de guardar y permite compararla', async () => {
