@@ -26,15 +26,19 @@ const userSchema = new mongoose.Schema(
     alergias: {
       type: [String],
       default: []
+    },
+    rol: {
+      type: String,
+      enum: ['user', 'admin'],
+      default: 'user'
     }
   },
   { timestamps: true }
 );
 
-userSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) return next();
+userSchema.pre('save', async function () {
+  if (!this.isModified('password')) return;
   this.password = await bcrypt.hash(this.password, 10);
-  next();
 });
 
 userSchema.methods.compararPassword = async function (candidata) {
