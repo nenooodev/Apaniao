@@ -109,3 +109,9 @@ Ayuda de la IA: comparó la legibilidad a tamaños pequeños y el coste de divid
 Antonio eligió guardar la última lista en almacenamiento local separada por cuenta, por ser simple y funcional. La identidad mínima de la última sesión online se conserva al cerrar la app sin salir; al pulsar «Salir» o iniciar sesión con otra cuenta se borra la copia anterior. Un fallo de conexión permite recuperar solo esa identidad local, nunca un `401` o una denegación explícita. No se guardan roles, email ni credenciales como identidad offline; no concede permisos ante la API. Esta protección no sustituye al bloqueo del dispositivo: alguien con acceso a un móvil desbloqueado podría leer el almacenamiento local.
 
 Ayuda de la IA: distinguió caché pública del Service Worker y copia privada por cuenta, y comparó un PIN adicional con la solución local elegida.
+
+## 2026-12-15 · #179 · El administrador no se gestiona a sí mismo
+
+Manu eligió bloquear con `400` cualquier cambio de rol o de estado sobre la propia cuenta, cuando el `:id` coincide con el administrador autenticado: ni el self-degrade a `user`, ni el no-op de subirse a `admin`, ni la auto-desactivación. Motivo: si ya es `admin`, enviarse `admin` no tiene sentido y `user` es self-degrade; y desactivarse a sí mismo dejaría al administrador fuera del sistema al aplicarse la semántica 2 de la desactivación. Así se simplifican el controlador y la UI.
+
+Ayuda de la IA: comparó bloquear solo el degrade frente a bloquear cualquier self-cambio y señaló el riesgo de auto-bloqueo cuando la desactivación revoca la sesión.
