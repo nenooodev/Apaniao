@@ -2,6 +2,11 @@
 
 Registro de decisiones con consecuencias del proyecto (método DAWFS).
 
+## 2026-12-09 · #55-58 · Estrategia JWT y registro
+
+El equipo elige **access token (15 min) + refresh token (7 días) en cookies httpOnly** con rotación de refresh token, por ser el estándar seguro y enseñable. Registro valida solo `nombre`, `email`, `password`; `alergias` se configura en perfil.
+Ayuda de la IA: comparó tres patrones y recomendó el usado en producción.
+
 ## 2026-12-01 · #health-503 · Estado degradado de la API
 
 El estudio eligió (1) mantener el `ping` real a MongoDB (`mongoose.connection.db.command({ ping: 1 })`) además de comprobar `readyState === 1` en `/api/health`, porque `readyState` solo refleja el último estado en memoria por Mongoose y el ping detecta al instante una base caída en caliente, sin falsos positivos; y (2) que el servidor arranque aunque MongoDB esté caído al inicio (registrando el error en consola, sin `process.exit(1)`, y con reintento de conexión), para poder demostrar el HTTP 503 de punta a punta con Express levantado y MongoDB parado, tanto en caída en caliente como en arranque sin base.
@@ -42,4 +47,34 @@ Ayuda de la IA: comparó el contrato de `client/src/features/shopping/useShoppin
 El estudio eligió un diálogo propio (`ConfirmDialog`) en lugar de `window.confirm` para confirmar el borrado de un producto, por coherencia con la hoja inferior de añadir, por accesibilidad (dialog modal con foco inicial en Cancelar y cierre con Escape o clic fuera) y para poder reutilizarlo en futuras acciones destructivas. Coste asumido: un componente más que mantener. Los avisos de éxito y error se muestran bajo la cabecera con `role="status"` / `role="alert"` y se borran solos a los 4 segundos, sin añadir librerías de notificaciones.
 
 Ayuda de la IA: implementó el diálogo reutilizando los estilos de la hoja, conectó `PATCH` y `DELETE` con estados de guardado y comparó el coste de `window.confirm` frente al componente propio.
+
+## 2026-12-15 · #96 · Restaurar la sesión al recargar
+
+Afri eligió `GET /api/auth/me` protegido por `autenticar` para recuperar al usuario al recargar, reutilizando el middleware y manteniendo `{ ok: true }` en `refresh`; si el access expiró, el cliente llama a `refresh` y repite `me`. Consideró que `refresh` devuelva el usuario (rota siempre al recargar y mezcla renovar con identificar) y que `me` renueve dentro del servidor (un `GET` con efecto secundario).
+
+Ayuda de la IA: comparó las tres opciones, su coste en peticiones y su encaje con el contrato actual. Detectó además que `User.js` no tenía campo `rol` aunque el controller y `esAdmin` ya lo usaban, así que se añadió con enum `['user', 'admin']` y default `'user'` en este mismo trozo.
+
+## 2026-12-15 · #80 · Protección de rutas
+
+Afri eligió guards explícitos: `PrivateRoute` para `/` y `/lista-compra`, y `GuestRoute` para `/login` y `/registro`, con `Navigate replace` y sin redirigir mientras `iniciando === true`. `/estado` queda pública. Consideró conservar la ruta intentada tras el login, que deja como mejora futura, y un guard global por `pathname`, innecesariamente complejo para las rutas actuales.
+
+Ayuda de la IA: comparó ambas alternativas, su coste de mantenimiento y los riesgos de bucles o flashes durante la restauración de sesión.
+
+## 2026-12-15 · #110/#117 · Estrategia de pruebas de autenticación
+
+Afri eligió Supertest con el modelo `User` mockeado, siguiendo el patrón de `listaCompra.test.js`: las rutas, controladores, middleware, JWT y cookies son reales; solo se simula la persistencia. Para los datos inválidos se aplicará la validación real del esquema de Mongoose. Consideró MongoDB en memoria, descartado por añadir una dependencia, y una base de pruebas en Atlas, descartada por requerir credenciales y ser menos reproducible.
+
+Ayuda de la IA: comparó las opciones y su cobertura sobre persistencia real, índices y hash de contraseñas.
+
+## 2026-12-15 · #110/#117 · Integración con MongoDB temporal
+
+Afri eligió `mongodb-memory-server` para probar la autenticación contra una base de datos temporal y aislada, con usuarios ficticios; al finalizar se cierra la conexión y se elimina la base. Consideró lanzar el `mongod` local con un directorio temporal, dependiente del binario instalado y con limpieza manual, y usar una base `*_test` en Atlas, que requiere credenciales y presenta riesgo de datos residuales.
+
+Ayuda de la IA: comparó las opciones por aislamiento, reproducibilidad, mantenimiento y riesgo para la base compartida.
+
+## 2026-12-15 · #110/#117 · Comprobación E2E local con MongoDB temporal
+
+Afri eligió `mongodb-memory-server` también para la comprobación manual completa: un lanzador local levanta la base temporal, pasa su URI y secretos JWT efímeros por variables de entorno al backend, y Vite sirve el frontend con su proxy a `127.0.0.1:3000`. Nada de ello se guarda en el repo ni toca Atlas. Consideró el `mongod` local con directorio temporal, dependiente del binario instalado y con limpieza manual, y Atlas con usuario desechable, que toca la base compartida y exige limpieza posterior.
+
+Ayuda de la IA: verificó que `server/src/config/env.js` lee el entorno al importar, por lo que el lanzador debe fijar las variables antes de cargar `server.js`, y que el cliente usa rutas relativas con proxy, sin necesitar `client/.env`.
 
