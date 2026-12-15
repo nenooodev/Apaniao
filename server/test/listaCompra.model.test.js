@@ -1,12 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import mongoose from 'mongoose';
 import ListaCompra from '../src/models/ListaCompra.js';
+const USER_ID = '507f1f77bcf86cd799439012';
 
 async function validar(datos) {
-  const producto = new ListaCompra({
-    usuario: new mongoose.Types.ObjectId(),
-    ...datos
-  });
+  const producto = new ListaCompra({ usuario: USER_ID, ...datos });
   try {
     await producto.validate();
     return { producto, error: null };
@@ -16,6 +14,16 @@ async function validar(datos) {
 }
 
 describe('modelo ListaCompra', () => {
+  it('requiere un usuario propietario', async () => {
+    const { error } = await validar({ nombre: 'Arroz', cantidad: 1, usuario: null });
+    expect(error?.errors.usuario.message).toBe('El usuario es obligatorio');
+  });
+
+  it('conserva la referencia al usuario autenticado', async () => {
+    const { producto, error } = await validar({ nombre: 'Arroz', cantidad: 1, usuario: USER_ID });
+    expect(error).toBeNull();
+    expect(producto.usuario.toString()).toBe(USER_ID);
+  });
   it('acepta un producto valido y aplica trim y los valores por defecto', async () => {
     const { producto, error } = await validar({ nombre: '  Arroz  ', cantidad: 1 });
 

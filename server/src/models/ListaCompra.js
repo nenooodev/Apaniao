@@ -3,10 +3,9 @@ import mongoose from 'mongoose';
 const listaCompraSchema = new mongoose.Schema(
   {
     usuario: {
-      type: 'ObjectId',
+      type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
-      required: [true, 'El usuario es obligatorio'],
-      index: true
+      required: [true, 'El usuario es obligatorio']
     },
     nombre: {
       type: String,

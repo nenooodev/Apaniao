@@ -84,33 +84,16 @@ Manu eligió tres acciones administrativas (listar usuarios, cambiar rol entre `
 
 Ayuda de la IA: comparó soft-disable vs borrado físico vs CRUD ampliado y planteó la semántica de `activo` en el flujo de autenticación.
 
-## 2026-12-15 · #59/#81 · Contrato de perfil
+## 2026-12-15 · #181 · Lista de la compra personal y PWA
 
-Aarón eligió crear `GET` y `PUT /api/users/me` para consultar y editar el perfil, y dejar `GET /api/auth/me` únicamente para restaurar la sesión. Motivo: cumple el contrato de las issues y separa autenticación de gestión de perfil sin editar los ficheros de Afri (`routes/auth.js`, `controllers/auth.js`). Consideró ampliar `auth/me` con `PUT` y un alias que delegara, descartados por mezclar responsabilidades y acoplar módulos.
+Antonio eligió usar el login existente para que cada persona vea y modifique solo su lista, también al cambiar de dispositivo. Consideró una lista local sin cuenta y una lista compartida, pero ninguna cumple ese objetivo. Los productos de prueba anteriores sin propietario no se atribuyen a ninguna cuenta ni se muestran en listas personales; su borrado exige identificar antes la base y los registros concretos.
 
-Ayuda de la IA: revisó el diff del PR #180 y confirmó que `me` sigue intacto y que `autenticar` ya rechaza cuentas desactivadas, por lo que las rutas nuevas heredan esa protección.
+Como primer resultado PWA, Antonio eligió poder leer sin conexión la última lista cargada porque una aplicación instalable que no muestra la compra no aporta valor en el supermercado. La copia será de solo lectura y no se guardarán respuestas privadas en la caché del Service Worker. Antes de guardar la copia en el dispositivo habrá que acordar y probar su separación por usuario y el borrado al cerrar sesión o cambiar de cuenta, ajustando con el equipo el criterio del sprint. La API debe aislar los datos antes de habilitar este resultado.
 
-## 2026-12-15 · #105 · Documentos huérfanos de la lista
+Ayuda de la IA: comparó login, datos locales y lista compartida, identificó el acceso público a la API y el riesgo de filtrar datos entre cuentas o de cachear respuestas privadas.
 
-Aarón eligió no migrar ni borrar los documentos antiguos de `listaCompra` sin usuario: las consultas filtrarán siempre por `usuario: req.user._id`, de modo que esos documentos queden inaccesibles. Motivo: cumple #105 sin asignar datos a una cuenta equivocada ni tocar persistencia. Consideró borrarlos y asignarlos a una cuenta semilla, descartados por ser destructivos y por riesgo de mostrar datos ajenos.
+## 2026-12-15 · #181 · Token CSRF de la lista
 
-Ayuda de la IA: comprobará con un test de dos cuentas que ningún documento sin dueño aparece en la lista.
+Antonio eligió un endpoint que entrega un token CSRF ligado a la sesión para proteger los cambios en la lista de la compra. Acepta una petición adicional porque el coste es pequeño para Apañao y prefiere evitar almacenamiento nuevo y la complejidad de una cookie adicional. El JWT identifica al usuario; el token CSRF se envía en `X-CSRF-Token` con POST, PATCH y DELETE. Esta decisión no extiende la protección a otros módulos.
 
-## 2026-12-15 · #81 · Sincronización de la cabecera
-
-Aarón eligió añadir una acción `actualizarPerfil` en `authStore` que guarda el usuario devuelto por `PUT /api/users/me`, para que `SessionBadge` muestre el nombre nuevo al instante y mantener una única fuente de verdad. Consideró estado local en la página más un refetch de `/api/auth/me`, descartado por dos fuentes de verdad y riesgo de desincronización.
-
-Ayuda de la IA: verificó que el PR #180 no tocó el store y que el enlace de administración de Manu debe conservarse.
-
-## 2026-12-15 · #60/#82 · Catálogo y edición de alérgenos
-
-Aarón eligió (1) `POST /api/users/me/alergias` con `{ alergeno }` y `DELETE /api/users/me/alergias/:alergeno`, en lugar de ampliar la lista blanca del `PUT /api/users/me` con un reemplazo completo; (2) un catálogo único en el servidor (`validators/alergenos.js`) expuesto por `GET /api/alergenos` y protegido con `autenticar`, guardando solo códigos estables en MongoDB; (3) alta y baja idempotentes que devuelven `200` con la lista actual, frente a `409`/`404`; y (4) los 14 alérgenos estándar de etiquetado de la UE. Motivo: cumple las issues sin sobreescribir cambios de otras pestañas, evita duplicados y mantiene una sola fuente de verdad para etiquetas y validación.
-
-Ayuda de la IA: presentó tres alternativas por decisión, recomendó la opción A en todas y aplicó TDD; añadió `enum` y validación de duplicados al modelo `User` como defensa en profundidad. La interfaz muestra etiquetas legibles, oculta del selector los alérgenos ya añadidos y resincroniza el store con la respuesta del servidor.
-
-## 2026-12-15 · #105/#101/#102/#117 · Aislamiento de la lista de la compra
-
-Aarón confirmó las cinco opciones A: (1) añadir `usuario` (ObjectId con `ref: 'User'` e índice) a cada producto de la colección plana, conservando el formato `{ productos }` y el frontend; (2) declarar la referencia sin `populate`, porque devolver datos del usuario en cada producto sería una filtración innecesaria en una consulta privada; (3) responder `404` en PATCH/DELETE de productos ajenos, para no revelar si existen, usando `findOneAndUpdate`/`findOneAndDelete` con `{ _id, usuario: req.user._id }`; (4) `origen` opcional con `default: 'manual'` para cumplir #101 sin tocar la interfaz; y (5) demostrar el aislamiento con un test de integración con dos cuentas reales y MongoDB temporal, descartando la demo E2E por ahora en favor de rapidez y cierre. El dueño siempre se toma de la sesión mediante lista blanca en el `POST`, de modo que un `usuario` inyectado en el cuerpo se ignora.
-
-Ayuda de la IA: presentó alternativas para cada decisión, recomendó la A y aplicó TDD rojo→verde. La verificación con dos agentes cubre vista propia, huérfanos invisibles, 404 sin modificación del documento ajeno, 401 sin sesión, inyección de dueño ignorada y persistencia de `comprado`. Se usó el alias `'ObjectId'` en el esquema para no romper el mock de `mongoose` del test de health. Sin commit ni push: Aarón revisa el slice.
-
+Ayuda de la IA: explicó que CORS y la cookie JWT por sí solos no evitan los cambios iniciados desde otra web, y comparó token por endpoint, almacenamiento de tokens en servidor y cookie adicional.
