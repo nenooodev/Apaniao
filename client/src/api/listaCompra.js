@@ -20,7 +20,9 @@ async function peticion(url, opciones, mensajePorDefecto) {
   try {
     res = await fetch(url, { ...opciones, credentials: 'include' });
   } catch {
-    throw new Error('No se pudo conectar con el servidor.');
+    const error = new Error('No se pudo conectar con el servidor.');
+    error.code = 'NETWORK_ERROR';
+    throw error;
   }
 
   const datos = await leerJson(res);
