@@ -51,6 +51,15 @@ function apiFake(perfilInicial, { errorAlGuardar } = {}) {
       return respuesta({ user: estado.perfil });
     }
 
+    if (url === '/api/alergenos' && metodo === 'GET') {
+      return respuesta({
+        alergenos: [
+          { codigo: 'gluten', etiqueta: 'Gluten' },
+          { codigo: 'leche', etiqueta: 'Leche' }
+        ]
+      });
+    }
+
     if (url === '/api/users/me' && metodo === 'PUT') {
       if (errorAlGuardar) {
         return respuesta(
@@ -102,7 +111,7 @@ describe('Página de perfil (#81)', () => {
     ).toBeTruthy();
     expect(screen.getByLabelText('Nombre').value).toBe('Afri');
     expect(screen.getByLabelText('Email').value).toBe('afri@example.com');
-    expect(screen.getByText('gluten')).toBeTruthy();
+    expect(screen.getByText('Gluten')).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledWith('/api/users/me', {
       credentials: 'include'
     });

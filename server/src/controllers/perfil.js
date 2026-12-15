@@ -1,4 +1,8 @@
 import User from '../models/User.js';
+import {
+  listarAlergenos,
+  normalizarAlergeno
+} from '../validators/alergenos.js';
 
 const EMAIL_VALIDO = /^\S+@\S+\.\S+$/;
 
@@ -76,6 +80,41 @@ export async function actualizarPerfil(req, res) {
 
   Object.assign(req.user, cambios);
   await req.user.save();
+
+  sinCache(res);
+  return res.json({ user: datosPublicos(req.user) });
+}
+
+export function obtenerCatalogoAlergenos(req, res) {
+  sinCache(res);
+  return res.json({ alergenos: listarAlergenos() });
+}
+
+export async function anadirAlergeno(req, res) {
+  const codigo = normalizarAlergeno(req.body?.alergeno);
+  if (!codigo) {
+    return res.status(400).json({ error: 'El alérgeno no está en el catálogo' });
+  }
+
+  if (!req.user.alergias.includes(codigo)) {
+    req.user.alergias.push(codigo);
+    await req.user.save();
+  }
+
+  sinCache(res);
+  return res.json({ user: datosPublicos(req.user) });
+}
+
+export async function quitarAlergeno(req, res) {
+  const codigo = normalizarAlergeno(req.params.alergeno);
+  if (!codigo) {
+    return res.status(400).json({ error: 'El alérgeno no está en el catálogo' });
+  }
+
+  if (req.user.alergias.includes(codigo)) {
+    req.user.alergias.pull(codigo);
+    await req.user.save();
+  }
 
   sinCache(res);
   return res.json({ user: datosPublicos(req.user) });

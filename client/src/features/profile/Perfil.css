@@ -1,6 +1,8 @@
 .perfil-page {
-  display: flex;
+  display: grid;
   justify-content: center;
+  align-content: start;
+  gap: 16px;
   padding: var(--space-lg, 24px) var(--space-md, 16px);
 }
 
@@ -45,7 +47,8 @@
   font-weight: 600;
 }
 
-.perfil-input {
+.perfil-input,
+.perfil-select {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--outline, #767676);
@@ -55,7 +58,23 @@
   font: inherit;
 }
 
-.perfil-submit {
+.perfil-alergenos {
+  width: min(100%, 480px);
+  padding: 24px;
+  border-radius: var(--radius-lg, 16px);
+  background: var(--surface);
+  color: var(--on-surface);
+}
+
+.perfil-alergenos-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 12px;
+}
+
+.perfil-submit,
+.perfil-button {
   padding: 10px 16px;
   border: 0;
   border-radius: var(--radius-full, 999px);
@@ -65,9 +84,10 @@
   cursor: pointer;
 }
 
-.perfil-submit:disabled {
+.perfil-submit:disabled,
+.perfil-button:disabled {
   opacity: 0.6;
-  cursor: progress;
+  cursor: not-allowed;
 }
 
 .perfil-chips {
@@ -80,11 +100,30 @@
 }
 
 .perfil-chip {
-  padding: 4px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 4px 12px;
   border-radius: var(--radius-full, 999px);
   background: var(--secondary-container);
   color: var(--on-secondary-container);
   font-size: 13px;
+}
+
+.perfil-chip-remove {
+  border: 0;
+  border-radius: var(--radius-full, 999px);
+  background: transparent;
+  color: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.perfil-chip-remove:hover,
+.perfil-chip-remove:focus-visible {
+  background: var(--secondary, #d7ccc8);
+  outline: none;
 }
 
 .perfil-empty {

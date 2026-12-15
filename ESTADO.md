@@ -3,7 +3,7 @@
 > **Fuente única de progreso** (ver `AGENTS.md`). Léelo al empezar cada tarea,
 > junto a la issue y al sprint activo. Punto de partida: el Sprint 3 de
 > [`docs/sprint3.md`](docs/sprint3.md) (6 días) — planificado ≠ hecho.
-> **Última actualización:** 2026-12-15 · **Issue:** [#59](https://github.com/nenooodev/Apaniao/issues/59) / [#81](https://github.com/nenooodev/Apaniao/issues/81)
+> **Última actualización:** 2026-12-15 · **Issue:** [#60](https://github.com/nenooodev/Apaniao/issues/60) / [#82](https://github.com/nenooodev/Apaniao/issues/82)
 
 ## Cómo actualizar este archivo (obligatorio para todo agente)
 
@@ -28,7 +28,7 @@ Apañao como PWA instalable, desplegado con HTTPS. Detalle y DoD:
 | # | Objetivo (criterio de aceptación §8) | Prior. | Estado | Evidencia | Siguiente paso |
 |---|---|---|---|---|---|
 | 1 | Registrarse, iniciar y cerrar sesión (§8.1–2) | P0 | Verificado | JWT + cookies httpOnly en `server/src/routes/auth.js` y `controllers/auth.js`; store, páginas y guards en `client/src/`; merge de #177 y #180; `npm test` 100 (server) + 63 (client), lint limpio | Cerrar #55–#58, #77–#80, #96 si no están ya cerradas |
-| 2 | Editar perfil y preferencias/alérgenos (§8.3) | P0 | En curso | Slice 1: `GET`/`PUT /api/users/me` con allowlist, errores 401/400/409 y hash de password; `/perfil` con guardado y cabecera sincronizada; `server/test/perfil.integration.test.js` (9) y `client/test/perfil.test.jsx` (5) en verde. Falta catálogo y edición de alérgenos | #60/#82: añadir/quitar alérgenos con catálogo y chips persistentes (slice 2) |
+| 2 | Editar perfil y preferencias/alérgenos (§8.3) | P0 | Verificado | `GET`/`PUT /api/users/me` con allowlist, errores 401/400/409 y hash de password; `/perfil` con guardado y cabecera sincronizada. Catálogo protegido `GET /api/alergenos` (14 UE), `POST`/`DELETE /api/users/me/alergias` idempotentes con 400 fuera de catálogo, validación en modelo y chips con etiquetas persistentes; `server/test/perfil.integration.test.js` (9), `client/test/perfil.test.jsx` (5), `server/test/alergenos.integration.test.js` (9) y `client/test/alergenos.test.jsx` (5) en verde; `npm test` 109 (server) + 68 (client), lint limpio | Cerrar #59/#60/#81/#82 y pasar al slice 3 (aislamiento, fila 3) |
 | 3 | Aislamiento: nadie accede a datos de otro usuario (§8.4) | P0 | Pendiente | `ListaCompra` no tiene campo de usuario y sus endpoints no exigen auth (`server/src/controllers/listaCompra.js`) | #105; vincular lista a usuario + test con dos cuentas (#117, NEW-QA-01) |
 | 4 | Lista de la compra CRUD con persistencia (§8.7) | P0 | En curso | CRUD API+UI y tests: `server/src/routes/listaCompra.js`, `client/src/api/listaCompra.js`; suite en verde 2026-12-15 (server 40, client 36 tests). **Falta:** auth y aislamiento (fila 3) | #168, #169: verificar estado real y cerrar solo con aislamiento probado |
 | 5 | Panel admin y gestión de usuarios (§8.5) | P1 | Verificado | Issue [#179](https://github.com/nenooodev/Apaniao/issues/179) en `feature/179-admin-usuarios`: API admin (`GET /api/admin/users`, `PATCH .../rol`, `PATCH .../estado`) con self-cambio 400 y semántica 2 (401 `Cuenta desactivada` con token vivo); panel `/admin` + `AdminRoute` + enlace solo-admin; `npm test` 91 (server) + 58 (client), lint limpio; **demo E2E 2026-12-15** con stack en memoria y Playwright: admin lista, cambia rol y desactiva, persistencia tras recargar (HTTP 200 en los PATCH) | Commit en la rama + PR a `develop` con revisión; cerrar #179 al mergear |
@@ -43,8 +43,8 @@ Apañao como PWA instalable, desplegado con HTTPS. Detalle y DoD:
   rutas protegidas; rol/admin y panel (`/api/admin`, `/admin`); consulta y
   edición de perfil propio (`/api/users/me`, `/perfil`); home y lista de la
   compra (UI + API CRUD); tests Vitest en `client/test/` y `server/test/`.
-- **Aún no existe:** catálogo/edición de alérgenos, aislamiento por usuario en
-  la lista, PWA, despliegue verificado.
+- **Aún no existe:** aislamiento por usuario en la lista, PWA, despliegue
+  verificado. El catálogo y la edición de alérgenos ya están implementados.
 - **Auditoría previa (Día 1 del sprint):** revisar el estado real de las issues
   #55–#130 antes de implementar; abierta en GitHub no significa sin hacer.
 
@@ -65,3 +65,4 @@ Apañao como PWA instalable, desplegado con HTTPS. Detalle y DoD:
 | 2026-12-15 | Trozo 4 de #179: panel `/admin` con guard `AdminRoute`, API cliente `adminUsers.js`, controles de rol/estado deshabilitados en la fila propia y enlace solo-admin en `SessionBadge` | `client/test/adminPanel.test.jsx` (8 tests, rojo→verde); `npm test` (58 tests) y `npm run lint` en verde en `client/` |
 | 2026-12-15 | Trozo 5 de #179 (NEW-QA-01): demo E2E de los flujos admin, semántica 2 y bloqueo del usuario normal sobre el stack real (MongoDB temporal + API + Vite) con Playwright; filas 5–6 pasan a `Verificado` | Flujos A/B/C: 11 comprobaciones OK; HTTP observado: 403 en admin para usuario normal, 200 en los PATCH del admin, 401 en me/refresh/login de la cuenta desactivada; capturas en `%TEMP%\opencode\e2e-179\capturas\` |
 | 2026-12-15 | Slice 1 de #59/#81: `GET`/`PUT /api/users/me` solo con sesión, allowlist (`nombre`, `email`, `password`), 409 por email ajeno, 400 por formato/campos vacíos, password hasheado, `rol`/`activo` ignorados y `Cache-Control: no-store`; pantalla `/perfil` con datos reales, guardado y cabecera sincronizada; filas 1–2 actualizadas | `server/test/perfil.integration.test.js` (9 tests) y `client/test/perfil.test.jsx` (5 tests), rojo→verde; `npm test` 100 (server) + 63 (client) y `npm run lint` limpio en ambos; decisiones en `DECISIONES.md` |
+| 2026-12-15 | Slice 2 de #60/#82: catálogo único de 14 alérgenos UE con `GET /api/alergenos` protegido; alta/baja idempotentes en `/api/users/me/alergias` con normalización, 400 fuera de catálogo, validación y duplicados también en el modelo `User`; editor en `/perfil` con etiquetas legibles, selector sin repetidos, chips con botón «Quitar», errores `role="alert"` y sesión resincronizada; fila 2 pasa a `Verificado` | `server/test/alergenos.integration.test.js` (9 tests) y `client/test/alergenos.test.jsx` (5 tests), rojo→verde; `npm test` 109 (server) + 68 (client) y `npm run lint` limpio en ambos |

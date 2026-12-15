@@ -102,3 +102,9 @@ Aarón eligió añadir una acción `actualizarPerfil` en `authStore` que guarda 
 
 Ayuda de la IA: verificó que el PR #180 no tocó el store y que el enlace de administración de Manu debe conservarse.
 
+## 2026-12-15 · #60/#82 · Catálogo y edición de alérgenos
+
+Aarón eligió (1) `POST /api/users/me/alergias` con `{ alergeno }` y `DELETE /api/users/me/alergias/:alergeno`, en lugar de ampliar la lista blanca del `PUT /api/users/me` con un reemplazo completo; (2) un catálogo único en el servidor (`validators/alergenos.js`) expuesto por `GET /api/alergenos` y protegido con `autenticar`, guardando solo códigos estables en MongoDB; (3) alta y baja idempotentes que devuelven `200` con la lista actual, frente a `409`/`404`; y (4) los 14 alérgenos estándar de etiquetado de la UE. Motivo: cumple las issues sin sobreescribir cambios de otras pestañas, evita duplicados y mantiene una sola fuente de verdad para etiquetas y validación.
+
+Ayuda de la IA: presentó tres alternativas por decisión, recomendó la opción A en todas y aplicó TDD; añadió `enum` y validación de duplicados al modelo `User` como defensa en profundidad. La interfaz muestra etiquetas legibles, oculta del selector los alérgenos ya añadidos y resincroniza el store con la respuesta del servidor.
+

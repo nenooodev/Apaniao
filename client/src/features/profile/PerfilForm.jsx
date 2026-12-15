@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { usePerfil } from './usePerfil.js';
+import { AlergenosEditor } from './AlergenosEditor.jsx';
 import './Perfil.css';
 
 function FormularioPerfil({ perfil, guardando, error, guardar }) {
@@ -48,44 +49,57 @@ function FormularioPerfil({ perfil, guardando, error, guardar }) {
           />
         </label>
 
-        <button className="perfil-submit" type="submit" disabled={guardando}>
+        <button className="perfil-button" type="submit" disabled={guardando}>
           {guardando ? 'Guardando…' : 'Guardar cambios'}
         </button>
       </form>
-
-      <div className="perfil-alergenos">
-        <h2 className="perfil-subtitle">Mis alérgenos</h2>
-        {perfil.alergias?.length ? (
-          <ul className="perfil-chips">
-            {perfil.alergias.map((alergeno) => (
-              <li className="perfil-chip" key={alergeno}>
-                {alergeno}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="perfil-empty">Todavía no has añadido alérgenos.</p>
-        )}
-      </div>
     </section>
   );
 }
 
+/** Página de perfil: datos personales y edición del catálogo de alérgenos. */
 export default function PerfilForm() {
-  const { perfil, cargando, guardando, error, guardar } = usePerfil();
+  const {
+    perfil,
+    catalogo,
+    cargando,
+    guardando,
+    error,
+    errorAlergenos,
+    guardar,
+    anadir,
+    quitar
+  } = usePerfil();
+
+  if (cargando) {
+    return <main className="perfil-page">Cargando perfil…</main>;
+  }
+
+  if (!perfil) {
+    return (
+      <main className="perfil-page">
+        <p className="perfil-error" role="alert">
+          {error || 'No se pudo cargar el perfil'}
+        </p>
+      </main>
+    );
+  }
 
   return (
     <main className="perfil-page">
-      {cargando || !perfil ? (
-        <p role="status">Cargando perfil…</p>
-      ) : (
-        <FormularioPerfil
-          perfil={perfil}
-          guardando={guardando}
-          error={error}
-          guardar={guardar}
-        />
-      )}
+      <FormularioPerfil
+        perfil={perfil}
+        guardando={guardando}
+        error={error}
+        guardar={guardar}
+      />
+      <AlergenosEditor
+        catalogo={catalogo}
+        alergias={perfil.alergias ?? []}
+        error={errorAlergenos}
+        onAnadir={anadir}
+        onQuitar={quitar}
+      />
     </main>
   );
 }
