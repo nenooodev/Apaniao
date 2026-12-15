@@ -89,7 +89,7 @@ describe('Pantalla de la lista de la compra', () => {
       { _id: 'a2', nombre: 'Arroz', cantidad: 1, unidad: 'kg', comprado: false }
     ]);
 
-    expect(fetchMock).toHaveBeenCalledWith('/api/lista-compra');
+    expect(fetchMock).toHaveBeenCalledWith('/api/lista-compra', { credentials: 'include' });
     expect(screen.getByText('Leche')).toBeTruthy();
     expect(screen.getByText('2 l')).toBeTruthy();
     expect(screen.getByText('Arroz')).toBeTruthy();
@@ -141,6 +141,44 @@ describe('Pantalla de la lista de la compra', () => {
     ).toBeTruthy();
   });
 
+  it('muestra el rechazo 401 si la sesión no es válida', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(respuesta({ error: 'No autenticado' }, 401)));
+    render(<ShoppingListPage />);
+    expect(await screen.findByText('No autenticado')).toBeTruthy();
+    expect(screen.queryByText('Tu lista está vacía.')).toBeNull();
+  });
+
+  it('pide un token CSRF y lo envía al añadir un producto', async () => {
+    const fetchMock = await renderLista();
+    fetchMock.mockResolvedValueOnce(respuesta({ token: 'token-de-prueba' }));
+    fetchMock.mockResolvedValueOnce(respuesta({
+      _id: 'b3', nombre: 'Sal', cantidad: 1, unidad: 'ud', comprado: false
+    }));
+
+    addProduct('Sal');
+
+    expect(await screen.findByText('Sal añadido a la lista.')).toBeTruthy();
+    expect(fetchMock).toHaveBeenNthCalledWith(2, '/api/lista-compra/csrf', {
+      credentials: 'include'
+    });
+    expect(fetchMock).toHaveBeenNthCalledWith(3, '/api/lista-compra', {
+      credentials: 'include',
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': 'token-de-prueba' },
+      body: JSON.stringify({ nombre: 'Sal', cantidad: 1, unidad: 'ud' })
+    });
+  });
+
+  it('conserva el formulario si no consigue el token CSRF', async () => {
+    const fetchMock = await renderLista();
+    fetchMock.mockResolvedValueOnce(respuesta({ error: 'No autenticado' }, 401));
+
+    addProduct('Sal');
+    expect(await screen.findByText('No autenticado')).toBeTruthy();
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it('muestra el mensaje del servidor cuando la respuesta no es correcta', async () => {
     vi.stubGlobal(
       'fetch',
@@ -168,6 +206,7 @@ describe('Pantalla de la lista de la compra', () => {
 
   it('añade un producto con el POST y lo pinta en su sección', async () => {
     const fetchMock = await renderLista();
+    fetchMock.mockResolvedValueOnce(respuesta({ token: 'token-de-prueba' }));
     fetchMock.mockResolvedValueOnce(
       respuesta({
         _id: 'b1',
@@ -182,8 +221,9 @@ describe('Pantalla de la lista de la compra', () => {
 
     expect(await screen.findByText('Arroz añadido a la lista.')).toBeTruthy();
     expect(fetchMock).toHaveBeenLastCalledWith('/api/lista-compra', {
+      credentials: 'include',
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': 'token-de-prueba' },
       body: JSON.stringify({ nombre: 'Arroz', cantidad: 2, unidad: 'kg' })
     });
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -198,6 +238,7 @@ describe('Pantalla de la lista de la compra', () => {
 
   it('usa 1 ud cuando no se indica cantidad', async () => {
     const fetchMock = await renderLista();
+    fetchMock.mockResolvedValueOnce(respuesta({ token: 'token-de-prueba' }));
     fetchMock.mockResolvedValueOnce(
       respuesta({
         _id: 'b2',
@@ -212,8 +253,9 @@ describe('Pantalla de la lista de la compra', () => {
 
     expect(await screen.findByText('Sal añadido a la lista.')).toBeTruthy();
     expect(fetchMock).toHaveBeenLastCalledWith('/api/lista-compra', {
+      credentials: 'include',
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': 'token-de-prueba' },
       body: JSON.stringify({ nombre: 'Sal', cantidad: 1, unidad: 'ud' })
     });
 
@@ -223,6 +265,7 @@ describe('Pantalla de la lista de la compra', () => {
 
   it('mantiene la hoja abierta si el POST falla', async () => {
     const fetchMock = await renderLista();
+    fetchMock.mockResolvedValueOnce(respuesta({ token: 'token-de-prueba' }));
     fetchMock.mockResolvedValueOnce(
       respuesta({ error: 'El nombre es obligatorio' }, 400)
     );
@@ -250,6 +293,7 @@ describe('Pantalla de la lista de la compra', () => {
 
   it('marca un producto como comprado con el PATCH', async () => {
     const fetchMock = await renderLista([LECHE]);
+    fetchMock.mockResolvedValueOnce(respuesta({ token: 'token-de-prueba' }));
     fetchMock.mockResolvedValueOnce(respuesta({ ...LECHE, comprado: true }));
 
     fireEvent.click(
@@ -260,8 +304,9 @@ describe('Pantalla de la lista de la compra', () => {
       await screen.findByText('Leche marcado como comprado.')
     ).toBeTruthy();
     expect(fetchMock).toHaveBeenLastCalledWith('/api/lista-compra/a1', {
+      credentials: 'include',
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': 'token-de-prueba' },
       body: JSON.stringify({ comprado: true })
     });
 
@@ -282,6 +327,7 @@ describe('Pantalla de la lista de la compra', () => {
 
   it('mantiene el producto pendiente si el PATCH falla', async () => {
     const fetchMock = await renderLista([LECHE]);
+    fetchMock.mockResolvedValueOnce(respuesta({ token: 'token-de-prueba' }));
     fetchMock.mockResolvedValueOnce(
       respuesta({ error: 'El servidor ha fallado.' }, 500)
     );
@@ -317,6 +363,7 @@ describe('Pantalla de la lista de la compra', () => {
 
   it('elimina un producto con el DELETE y vuelve al estado vacío', async () => {
     const fetchMock = await renderLista([LECHE]);
+    fetchMock.mockResolvedValueOnce(respuesta({ token: 'token-de-prueba' }));
     fetchMock.mockResolvedValueOnce(
       respuesta({ mensaje: 'Producto eliminado' })
     );
@@ -331,12 +378,15 @@ describe('Pantalla de la lista de la compra', () => {
     expect(screen.queryByRole('listitem')).toBeNull();
     expect(screen.getByText('Tu lista está vacía.')).toBeTruthy();
     expect(fetchMock).toHaveBeenLastCalledWith('/api/lista-compra/a1', {
-      method: 'DELETE'
+      credentials: 'include',
+      method: 'DELETE',
+      headers: { 'X-CSRF-Token': 'token-de-prueba' }
     });
   });
 
   it('mantiene el producto si el DELETE falla', async () => {
     const fetchMock = await renderLista([LECHE]);
+    fetchMock.mockResolvedValueOnce(respuesta({ token: 'token-de-prueba' }));
     fetchMock.mockResolvedValueOnce(
       respuesta({ error: 'Producto no encontrado' }, 404)
     );

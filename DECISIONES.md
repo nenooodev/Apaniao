@@ -84,3 +84,16 @@ Manu eligió tres acciones administrativas (listar usuarios, cambiar rol entre `
 
 Ayuda de la IA: comparó soft-disable vs borrado físico vs CRUD ampliado y planteó la semántica de `activo` en el flujo de autenticación.
 
+## 2026-12-15 · #181 · Lista de la compra personal y PWA
+
+Antonio eligió usar el login existente para que cada persona vea y modifique solo su lista, también al cambiar de dispositivo. Consideró una lista local sin cuenta y una lista compartida, pero ninguna cumple ese objetivo. Los productos de prueba anteriores sin propietario no se atribuyen a ninguna cuenta ni se muestran en listas personales; su borrado exige identificar antes la base y los registros concretos.
+
+Como primer resultado PWA, Antonio eligió poder leer sin conexión la última lista cargada porque una aplicación instalable que no muestra la compra no aporta valor en el supermercado. La copia será de solo lectura y no se guardarán respuestas privadas en la caché del Service Worker. Antes de guardar la copia en el dispositivo habrá que acordar y probar su separación por usuario y el borrado al cerrar sesión o cambiar de cuenta, ajustando con el equipo el criterio del sprint. La API debe aislar los datos antes de habilitar este resultado.
+
+Ayuda de la IA: comparó login, datos locales y lista compartida, identificó el acceso público a la API y el riesgo de filtrar datos entre cuentas o de cachear respuestas privadas.
+
+## 2026-12-15 · #181 · Token CSRF de la lista
+
+Antonio eligió un endpoint que entrega un token CSRF ligado a la sesión para proteger los cambios en la lista de la compra. Acepta una petición adicional porque el coste es pequeño para Apañao y prefiere evitar almacenamiento nuevo y la complejidad de una cookie adicional. El JWT identifica al usuario; el token CSRF se envía en `X-CSRF-Token` con POST, PATCH y DELETE. Esta decisión no extiende la protección a otros módulos.
+
+Ayuda de la IA: explicó que CORS y la cookie JWT por sí solos no evitan los cambios iniciados desde otra web, y comparó token por endpoint, almacenamiento de tokens en servidor y cookie adicional.
