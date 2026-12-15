@@ -23,6 +23,14 @@ export default function SessionBadge() {
         account_circle
       </span>
       <span className="session-badge__name">{user.nombre}</span>
+      {user.rol === 'admin' && (
+        <a className="session-badge__admin" href="/admin">
+          <span className="material-symbols-outlined" aria-hidden="true">
+            admin_panel_settings
+          </span>
+          <span>Administración</span>
+        </a>
+      )}
       <button
         className="session-badge__logout"
         type="button"

@@ -78,3 +78,9 @@ Afri eligió `mongodb-memory-server` también para la comprobación manual compl
 
 Ayuda de la IA: verificó que `server/src/config/env.js` lee el entorno al importar, por lo que el lanzador debe fijar las variables antes de cargar `server.js`, y que el cliente usa rutas relativas con proxy, sin necesitar `client/.env`.
 
+## 2026-12-15 · #179 · Gestión administrativa de usuarios
+
+Manu eligió tres acciones administrativas (listar usuarios, cambiar rol entre `user`/`admin` y activar/desactivar con `activo: Boolean` en `User.js`), con desactivación que bloquea login, refresh y sesión activa (401/403) aunque el JWT siga sin caducar. Motivo: cumple §8.5 y §8.6 sin dejar referencias huérfanas en MongoDB ni disparar el alcance en un sprint corto, y evita que un usuario recién desactivado siga operando con su cookie. Fuera de alcance: editar perfil/contraseña ajenos y borrado físico.
+
+Ayuda de la IA: comparó soft-disable vs borrado físico vs CRUD ampliado y planteó la semántica de `activo` en el flujo de autenticación.
+

@@ -215,6 +215,20 @@ describe('POST /api/auth/login', () => {
     expect(res.status).toBe(401);
     expect(res.body).toEqual({ error: 'Credenciales inválidas' });
   });
+
+  it('responde 401 si la cuenta está desactivada aunque las credenciales sean correctas', async () => {
+    const user = crearUsuario({ activo: false });
+    prepararUsuarioExistente(user);
+
+    const res = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'afri@example.com', password: 'secreto123' });
+
+    expect(res.status).toBe(401);
+    expect(res.body).toEqual({ error: 'Cuenta desactivada' });
+    expect(cookiesDe(res)).toEqual([]);
+    expect(user.compararPassword).toHaveBeenCalledWith('secreto123');
+  });
 });
 
 describe('GET /api/auth/me', () => {
@@ -273,6 +287,18 @@ describe('GET /api/auth/me', () => {
     expect(res.status).toBe(401);
     expect(res.body).toEqual({ error: 'Usuario no encontrado' });
   });
+
+  it('responde 401 con un token aún válido si la cuenta está desactivada', async () => {
+    const user = crearUsuario({ activo: false });
+    prepararUsuarioExistente(user);
+
+    const res = await request(app)
+      .get('/api/auth/me')
+      .set('Cookie', `accessToken=${accessToken(user)}`);
+
+    expect(res.status).toBe(401);
+    expect(res.body).toEqual({ error: 'Cuenta desactivada' });
+  });
 });
 
 describe('POST /api/auth/refresh', () => {
@@ -305,6 +331,19 @@ describe('POST /api/auth/refresh', () => {
     expect(res.body).toEqual({
       error: 'Refresh token inválido o expirado'
     });
+    assertCookiesLimpiadas(res);
+  });
+
+  it('responde 401 y limpia las cookies si la cuenta está desactivada', async () => {
+    const user = crearUsuario({ activo: false });
+    prepararUsuarioExistente(user);
+
+    const res = await request(app)
+      .post('/api/auth/refresh')
+      .set('Cookie', `refreshToken=${refreshToken(user)}`);
+
+    expect(res.status).toBe(401);
+    expect(res.body).toEqual({ error: 'Cuenta desactivada' });
     assertCookiesLimpiadas(res);
   });
 });

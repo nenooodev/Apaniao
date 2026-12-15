@@ -1,0 +1,116 @@
+.admin-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  width: 100%;
+  max-width: 402px;
+  margin: 0 auto;
+  padding: calc(24px + env(safe-area-inset-top)) var(--space-page)
+    calc(24px + env(safe-area-inset-bottom));
+  background: var(--surface);
+}
+
+.admin-eyebrow {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.admin-title {
+  color: var(--on-surface);
+  font-family: var(--font-headline);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 34px;
+  letter-spacing: -0.3px;
+}
+
+.admin-aviso {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.admin-aviso--error {
+  background: var(--error-container);
+  color: var(--on-error-container);
+}
+
+.admin-aviso--estado {
+  background: var(--accent-container);
+  color: var(--on-surface);
+}
+
+.admin-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-container-low);
+  box-shadow: 0 0 0 1px var(--outline-variant);
+}
+
+.admin-row__datos {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-row__nombre {
+  color: var(--on-surface);
+  font-family: var(--font-title);
+  font-size: 15px;
+}
+
+.admin-row__email {
+  color: var(--on-surface-variant);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.admin-row__acciones {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.admin-row__rol {
+  padding: 8px 10px;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--on-surface);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.admin-row__estado {
+  padding: 8px 12px;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--on-surface);
+  font-family: var(--font-label);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.admin-row__rol:disabled,
+.admin-row__estado:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

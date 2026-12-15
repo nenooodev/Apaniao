@@ -15,6 +15,19 @@
   font-weight: 600;
 }
 
+.session-badge__admin {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--on-surface);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
 .session-badge__logout {
   min-height: 32px;
   padding: 4px 12px;
