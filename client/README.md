@@ -91,3 +91,31 @@ npm run preview # Previsualiza la build de producción
 ```
 
 > El despliegue del frontend se realizará en **Vercel** (plan gratuito).
+
+## PWA y lista de la compra sin conexión (#183)
+
+La build de producción incluye `manifest.webmanifest`, iconos de fiambrera y un
+Service Worker registrado en HTTPS o localhost. Este guarda únicamente la
+carcasa HTML y recursos estáticos públicos (`/assets/`, iconos y manifest).
+**Nunca guarda respuestas de `/api`, cookies ni tokens en Cache Storage.**
+Tras una carga online correcta, el navegador conserva en `localStorage` la
+última lista de la cuenta activa y una identidad mínima (id y nombre).
+
+Si la API no responde por falta de red, la cuenta que no haya pulsado «Salir»
+puede consultar su copia con un aviso de posible desactualización. La pantalla
+es de **solo lectura**: no se añaden, marcan ni borran productos offline ni se
+sincronizan operaciones pendientes. Una respuesta HTTP `401`, `403` o `500`
+no se sustituye por la copia. Sin lista guardada aparece un aviso, no una
+lista inventada. Al cerrar sesión o cambiar de cuenta se borra la copia de la
+cuenta anterior. Si «Salir» se pulsa sin red, una marca local evita restaurar
+la cookie antigua; el cliente vuelve a solicitar el logout en el próximo
+arranque con conexión.
+
+El almacenamiento local **no cifra** la lista ni sustituye la autenticación
+del servidor o el bloqueo del dispositivo: alguien con acceso a un móvil
+desbloqueado puede inspeccionar sus datos. El navegador puede borrar esa
+copia por falta de espacio o configuración de privacidad. Una cookie
+`httpOnly` no puede revocarse en el servidor mientras el dispositivo siga
+sin conexión; la marca de logout impide restaurarla desde esta app mientras
+permanezca el almacenamiento local. Verificar instalación real en el dominio
+HTTPS desplegado forma parte de las tareas de despliegue.

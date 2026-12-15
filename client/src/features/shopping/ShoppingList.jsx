@@ -21,6 +21,8 @@ export default function ShoppingList() {
     products,
     loading,
     error,
+    offline,
+    readOnly,
     reload,
     savingId,
     feedback,
@@ -52,16 +54,18 @@ export default function ShoppingList() {
               <span>Inicio</span>
             </a>
 
-            <button
-              className="shopping-add"
-              type="button"
-              onClick={() => setSheetOpen(true)}
-            >
-              <span className="material-symbols-outlined" aria-hidden="true">
-                add_circle
-              </span>
-              <span>Añadir</span>
-            </button>
+            {!readOnly && (
+              <button
+                className="shopping-add"
+                type="button"
+                onClick={() => setSheetOpen(true)}
+              >
+                <span className="material-symbols-outlined" aria-hidden="true">
+                  add_circle
+                </span>
+                <span>Añadir</span>
+              </button>
+            )}
           </div>
 
           <div className="shopping-header__titles">
@@ -72,23 +76,31 @@ export default function ShoppingList() {
           </div>
         </header>
 
-        <section
-          className="shopping-banner"
-          aria-label="Sugerencia del planificador"
-        >
-          <span
-            className="shopping-banner__icon material-symbols-outlined"
-            aria-hidden="true"
+        {!offline && (
+          <section
+            className="shopping-banner"
+            aria-label="Sugerencia del planificador"
           >
-            auto_awesome
-          </span>
-          <div className="shopping-banner__text">
-            <p className="shopping-banner__title">Todo al día con tu menú</p>
-            <p className="shopping-banner__body">
-              Incluye lo que falta del planificador y lo que caduca pronto.
-            </p>
-          </div>
-        </section>
+            <span
+              className="shopping-banner__icon material-symbols-outlined"
+              aria-hidden="true"
+            >
+              auto_awesome
+            </span>
+            <div className="shopping-banner__text">
+              <p className="shopping-banner__title">Todo al día con tu menú</p>
+              <p className="shopping-banner__body">
+                Incluye lo que falta del planificador y lo que caduca pronto.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {offline && !error && (
+          <p className="shopping-feedback" role="status">
+            Copia sin conexión: puede estar desactualizada. Solo lectura.
+          </p>
+        )}
 
         {feedback && (
           <p
@@ -155,54 +167,69 @@ export default function ShoppingList() {
                       }`}
                       aria-busy={savingId === product.id}
                     >
-                      <button
-                        className="shopping-item__toggle"
-                        type="button"
-                        onClick={() => toggleProduct(product.id)}
-                        disabled={savingId === product.id}
-                        aria-pressed={product.bought}
-                        aria-label={`Marcar ${product.name} como ${
-                          product.bought ? 'pendiente' : 'comprado'
-                        }`}
-                      >
-                        <span className="shopping-item__check" aria-hidden="true">
-                          {product.bought && (
-                            <span className="material-symbols-outlined">
-                              check
-                            </span>
-                          )}
-                        </span>
-
-                        <span className="shopping-item__text">
-                          <span className="shopping-item__name">
-                            {product.name}
+                      {readOnly ? (
+                        <span className="shopping-item__toggle">
+                          <span className="shopping-item__check" aria-hidden="true">
+                            {product.bought && (
+                              <span className="material-symbols-outlined">
+                                check
+                              </span>
+                            )}
                           </span>
-                          {product.note && (
-                            <span className="shopping-item__note">
-                              {product.note}
-                            </span>
-                          )}
+                          <span className="shopping-item__text">
+                            <span className="shopping-item__name">{product.name}</span>
+                            {product.note && (
+                              <span className="shopping-item__note">{product.note}</span>
+                            )}
+                          </span>
                         </span>
-                      </button>
+                      ) : (
+                        <button
+                          className="shopping-item__toggle"
+                          type="button"
+                          onClick={() => toggleProduct(product.id)}
+                          disabled={savingId === product.id}
+                          aria-pressed={product.bought}
+                          aria-label={`Marcar ${product.name} como ${
+                            product.bought ? 'pendiente' : 'comprado'
+                          }`}
+                        >
+                          <span className="shopping-item__check" aria-hidden="true">
+                            {product.bought && (
+                              <span className="material-symbols-outlined">
+                                check
+                              </span>
+                            )}
+                          </span>
+                          <span className="shopping-item__text">
+                            <span className="shopping-item__name">{product.name}</span>
+                            {product.note && (
+                              <span className="shopping-item__note">{product.note}</span>
+                            )}
+                          </span>
+                        </button>
+                      )}
 
                       <span className="shopping-item__quantity">
                         {product.quantity}
                       </span>
 
-                      <button
-                        className="shopping-item__delete"
-                        type="button"
-                        onClick={() => setProductToDelete(product)}
-                        disabled={savingId === product.id}
-                        aria-label={`Eliminar ${product.name}`}
-                      >
-                        <span
-                          className="material-symbols-outlined"
-                          aria-hidden="true"
+                      {!readOnly && (
+                        <button
+                          className="shopping-item__delete"
+                          type="button"
+                          onClick={() => setProductToDelete(product)}
+                          disabled={savingId === product.id}
+                          aria-label={`Eliminar ${product.name}`}
                         >
-                          delete
-                        </span>
-                      </button>
+                          <span
+                            className="material-symbols-outlined"
+                            aria-hidden="true"
+                          >
+                            delete
+                          </span>
+                        </button>
+                      )}
                     </li>
                   ))}
                 </ul>

@@ -4,14 +4,22 @@ import {
   screen,
   fireEvent,
   cleanup,
+  act,
   within,
   waitFor
 } from '@testing-library/react';
 import ShoppingListPage from '../src/pages/ShoppingList.jsx';
+import { useAuthStore } from '../src/store/authStore.js';
+import {
+  readOfflineList,
+  rememberOnlineUser,
+  saveOfflineList
+} from '../src/store/offlineShoppingList.js';
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  useAuthStore.setState({ user: null });
 });
 
 function respuesta(cuerpo, status = 200) {
@@ -47,6 +55,27 @@ const LECHE = {
   comprado: false
 };
 
+const ANA = { id: 'ana', nombre: 'Ana', rol: 'user' };
+const MANU = { id: 'manu', nombre: 'Manu', rol: 'user' };
+
+function memoryStorage() {
+  const entries = new Map();
+  return {
+    get length() { return entries.size; },
+    key(index) { return [...entries.keys()][index] ?? null; },
+    getItem(key) { return entries.get(key) ?? null; },
+    setItem(key, value) { entries.set(key, String(value)); },
+    removeItem(key) { entries.delete(key); },
+    clear() { entries.clear(); }
+  };
+}
+
+function usarCuenta(user = ANA) {
+  vi.stubGlobal('localStorage', memoryStorage());
+  rememberOnlineUser(user);
+  useAuthStore.setState({ user });
+}
+
 function openSheet() {
   fireEvent.click(screen.getByRole('button', { name: 'Añadir' }));
 }
@@ -68,6 +97,64 @@ function openDeleteDialog(nombre) {
 }
 
 describe('Pantalla de la lista de la compra', () => {
+  it('guarda online la lista personal y permite recuperarla sin red solo para leerla', async () => {
+    usarCuenta();
+    await renderLista([LECHE]);
+    await waitFor(() => expect(readOfflineList(ANA.id)?.products[0]?.name).toBe('Leche'));
+    cleanup();
+
+    const fetchMock = vi.fn().mockRejectedValue(new TypeError('offline'));
+    vi.stubGlobal('fetch', fetchMock);
+    render(<ShoppingListPage />);
+
+    expect(await screen.findByText('Leche')).toBeTruthy();
+    expect(screen.getByText(/copia sin conexión.*desactualizada/i)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Añadir' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Marcar Leche/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Eliminar Leche' })).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('avisa sin inventar productos cuando falla la red y no existe copia previa', async () => {
+    usarCuenta();
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')));
+    render(<ShoppingListPage />);
+
+    expect(await screen.findByRole('alert')).toHaveProperty(
+      'textContent', expect.stringContaining('Sin conexión y sin lista guardada')
+    );
+    expect(screen.queryByText('Tu lista está vacía.')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Añadir' })).toBeNull();
+  });
+
+  it.each([401, 500])('no muestra la copia ante un error HTTP %i', async (status) => {
+    usarCuenta();
+    saveOfflineList(ANA.id, [{ id: 'a1', name: 'Leche', quantity: '2 l', category: 'frescos' }]);
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
+      respuesta({ error: status === 401 ? 'No autenticado' : 'Fallo interno' }, status)
+    ));
+    render(<ShoppingListPage />);
+
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(screen.queryByText('Leche')).toBeNull();
+    expect(screen.queryByText(/copia sin conexión/i)).toBeNull();
+  });
+
+  it('no muestra productos de una cuenta anterior al cambiar de usuario', async () => {
+    usarCuenta();
+    const fetchMock = await renderLista([LECHE]);
+    fetchMock.mockResolvedValueOnce(respuesta({ productos: [] }));
+
+    act(() => {
+      rememberOnlineUser(MANU);
+      useAuthStore.setState({ user: MANU });
+    });
+
+    expect(screen.queryByText('Leche')).toBeNull();
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(readOfflineList(ANA.id)).toBeNull();
+  });
+
   it('muestra la cabecera, el banner y el estado vacío', async () => {
     await renderLista();
 
