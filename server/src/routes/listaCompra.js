@@ -1,11 +1,12 @@
 import { Router } from 'express';
+import { autenticar } from '../middlewares/auth.js';
 import { getListaCompra, crearProducto, actualizarProducto, eliminarProducto } from '../controllers/listaCompra.js';
 
 const router = Router();
 
-router.get('/', getListaCompra);
-router.post('/', crearProducto);
-router.patch('/:id', actualizarProducto);
-router.delete('/:id', eliminarProducto);
+router.get('/', autenticar, getListaCompra);
+router.post('/', autenticar, crearProducto);
+router.patch('/:id', autenticar, actualizarProducto);
+router.delete('/:id', autenticar, eliminarProducto);
 
 export default router;

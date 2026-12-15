@@ -89,7 +89,9 @@ describe('Pantalla de la lista de la compra', () => {
       { _id: 'a2', nombre: 'Arroz', cantidad: 1, unidad: 'kg', comprado: false }
     ]);
 
-    expect(fetchMock).toHaveBeenCalledWith('/api/lista-compra');
+    expect(fetchMock).toHaveBeenCalledWith('/api/lista-compra', {
+      credentials: 'include'
+    });
     expect(screen.getByText('Leche')).toBeTruthy();
     expect(screen.getByText('2 l')).toBeTruthy();
     expect(screen.getByText('Arroz')).toBeTruthy();
@@ -183,6 +185,7 @@ describe('Pantalla de la lista de la compra', () => {
     expect(await screen.findByText('Arroz añadido a la lista.')).toBeTruthy();
     expect(fetchMock).toHaveBeenLastCalledWith('/api/lista-compra', {
       method: 'POST',
+      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ nombre: 'Arroz', cantidad: 2, unidad: 'kg' })
     });
@@ -213,6 +216,7 @@ describe('Pantalla de la lista de la compra', () => {
     expect(await screen.findByText('Sal añadido a la lista.')).toBeTruthy();
     expect(fetchMock).toHaveBeenLastCalledWith('/api/lista-compra', {
       method: 'POST',
+      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ nombre: 'Sal', cantidad: 1, unidad: 'ud' })
     });
@@ -261,6 +265,7 @@ describe('Pantalla de la lista de la compra', () => {
     ).toBeTruthy();
     expect(fetchMock).toHaveBeenLastCalledWith('/api/lista-compra/a1', {
       method: 'PATCH',
+      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ comprado: true })
     });
@@ -331,7 +336,8 @@ describe('Pantalla de la lista de la compra', () => {
     expect(screen.queryByRole('listitem')).toBeNull();
     expect(screen.getByText('Tu lista está vacía.')).toBeTruthy();
     expect(fetchMock).toHaveBeenLastCalledWith('/api/lista-compra/a1', {
-      method: 'DELETE'
+      method: 'DELETE',
+      credentials: 'include'
     });
   });
 

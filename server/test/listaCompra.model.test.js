@@ -1,8 +1,12 @@
 import { describe, it, expect } from 'vitest';
+import mongoose from 'mongoose';
 import ListaCompra from '../src/models/ListaCompra.js';
 
 async function validar(datos) {
-  const producto = new ListaCompra(datos);
+  const producto = new ListaCompra({
+    usuario: new mongoose.Types.ObjectId(),
+    ...datos
+  });
   try {
     await producto.validate();
     return { producto, error: null };
@@ -19,6 +23,20 @@ describe('modelo ListaCompra', () => {
     expect(producto.nombre).toBe('Arroz');
     expect(producto.comprado).toBe(false);
     expect(producto.unidad).toBe('ud');
+    expect(producto.origen).toBe('manual');
+  });
+
+  it('exige el usuario dueño del producto', async () => {
+    const producto = new ListaCompra({ nombre: 'Leche', cantidad: 1 });
+    let error = null;
+    try {
+      await producto.validate();
+    } catch (err) {
+      error = err;
+    }
+
+    expect(error.name).toBe('ValidationError');
+    expect(error.errors.usuario.message).toBe('El usuario es obligatorio');
   });
 
   it('rechaza el producto sin nombre', async () => {

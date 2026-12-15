@@ -4,11 +4,25 @@ import request from 'supertest';
 const mocks = vi.hoisted(() => ({
   find: vi.fn(),
   create: vi.fn(),
-  findByIdAndUpdate: vi.fn(),
-  findByIdAndDelete: vi.fn()
+  findOneAndUpdate: vi.fn(),
+  findOneAndDelete: vi.fn(),
+  USUARIO_ID: '507f1f77bcf86cd799439099'
 }));
 
 vi.mock('../src/models/ListaCompra.js', () => ({ default: mocks }));
+
+// El middleware real ya está probado; aquí solo inyectamos el usuario de la
+// sesión para comprobar que el controlador filtra siempre por él.
+vi.mock('../src/middlewares/auth.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    autenticar: (req, _res, next) => {
+      req.user = { _id: mocks.USUARIO_ID };
+      next();
+    }
+  };
+});
 
 import app from '../src/app.js';
 import ListaCompra from '../src/models/ListaCompra.js';
@@ -18,8 +32,8 @@ const { default: ListaCompraReal } = await vi.importActual('../src/models/ListaC
 beforeEach(() => {
   ListaCompra.find.mockReset();
   ListaCompra.create.mockReset();
-  ListaCompra.findByIdAndUpdate.mockReset();
-  ListaCompra.findByIdAndDelete.mockReset();
+  ListaCompra.findOneAndUpdate.mockReset();
+  ListaCompra.findOneAndDelete.mockReset();
   // La persistencia sigue mockeada, pero la validacion real del esquema se
   // ejecuta dentro de create, igual que hace Mongoose antes de guardar.
   ListaCompra.create.mockImplementation(async (datos) => {
@@ -39,6 +53,7 @@ describe('GET /api/lista-compra', () => {
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ productos });
     expect(ListaCompra.find).toHaveBeenCalledTimes(1);
+    expect(ListaCompra.find).toHaveBeenCalledWith({ usuario: mocks.USUARIO_ID });
   });
 
   it('responde 500 con mensaje JSON cuando falla la base de datos', async () => {
@@ -65,6 +80,28 @@ describe('POST /api/lista-compra', () => {
       unidad: 'ud'
     });
     expect(res.body).toHaveProperty('_id');
+    expect(ListaCompra.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        nombre: 'Leche',
+        cantidad: 2,
+        usuario: mocks.USUARIO_ID
+      })
+    );
+  });
+
+  it('ignora usuario y comprado inyectados en el cuerpo del POST', async () => {
+    await request(app)
+      .post('/api/lista-compra')
+      .send({
+        nombre: 'Leche',
+        cantidad: 2,
+        usuario: '507f1f77bcf86cd799439011',
+        comprado: true
+      });
+
+    const datos = ListaCompra.create.mock.calls[0][0];
+    expect(datos.usuario).toBe(mocks.USUARIO_ID);
+    expect(datos).not.toHaveProperty('comprado');
   });
 
   it('responde 400 sin crear nada cuando falta el nombre', async () => {
@@ -129,7 +166,7 @@ describe('PATCH /api/lista-compra/:id', () => {
 
   it('responde 200 con el producto actualizado cuando comprado es booleano', async () => {
     const productoActualizado = { _id: idValido, nombre: 'Leche', cantidad: 2, comprado: true, unidad: 'ud' };
-    ListaCompra.findByIdAndUpdate.mockResolvedValue(productoActualizado);
+    ListaCompra.findOneAndUpdate.mockResolvedValue(productoActualizado);
 
     const res = await request(app)
       .patch(`/api/lista-compra/${idValido}`)
@@ -137,8 +174,8 @@ describe('PATCH /api/lista-compra/:id', () => {
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual(productoActualizado);
-    expect(ListaCompra.findByIdAndUpdate).toHaveBeenCalledWith(
-      idValido,
+    expect(ListaCompra.findOneAndUpdate).toHaveBeenCalledWith(
+      { _id: idValido, usuario: mocks.USUARIO_ID },
       { $set: { comprado: true } },
       { returnDocument: 'after', runValidators: true }
     );
@@ -157,7 +194,7 @@ describe('PATCH /api/lista-compra/:id', () => {
       expect(res.status).toBe(400);
       expect(res.body).toEqual({ error: 'El campo comprado debe ser un booleano' });
     }
-    expect(ListaCompra.findByIdAndUpdate).not.toHaveBeenCalled();
+    expect(ListaCompra.findOneAndUpdate).not.toHaveBeenCalled();
   });
 
   it('responde 400 cuando el id no tiene formato valido', async () => {
@@ -167,11 +204,11 @@ describe('PATCH /api/lista-compra/:id', () => {
 
     expect(res.status).toBe(400);
     expect(res.body).toEqual({ error: 'El id del producto no es valido' });
-    expect(ListaCompra.findByIdAndUpdate).not.toHaveBeenCalled();
+    expect(ListaCompra.findOneAndUpdate).not.toHaveBeenCalled();
   });
 
   it('responde 404 cuando el producto no existe', async () => {
-    ListaCompra.findByIdAndUpdate.mockResolvedValue(null);
+    ListaCompra.findOneAndUpdate.mockResolvedValue(null);
 
     const res = await request(app)
       .patch(`/api/lista-compra/${idValido}`)
@@ -182,7 +219,7 @@ describe('PATCH /api/lista-compra/:id', () => {
   });
 
   it('responde 500 con mensaje JSON cuando falla la base de datos', async () => {
-    ListaCompra.findByIdAndUpdate.mockRejectedValueOnce(new Error('conexion con la base de datos perdida'));
+    ListaCompra.findOneAndUpdate.mockRejectedValueOnce(new Error('conexion con la base de datos perdida'));
 
     const res = await request(app)
       .patch(`/api/lista-compra/${idValido}`)
@@ -197,13 +234,16 @@ describe('DELETE /api/lista-compra/:id', () => {
   const idValido = '507f1f77bcf86cd799439011';
 
   it('responde 200 con mensaje de confirmacion cuando elimina el producto', async () => {
-    ListaCompra.findByIdAndDelete.mockResolvedValue({ _id: idValido, nombre: 'Leche' });
+    ListaCompra.findOneAndDelete.mockResolvedValue({ _id: idValido, nombre: 'Leche' });
 
     const res = await request(app).delete(`/api/lista-compra/${idValido}`);
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ mensaje: 'Producto eliminado' });
-    expect(ListaCompra.findByIdAndDelete).toHaveBeenCalledWith(idValido);
+    expect(ListaCompra.findOneAndDelete).toHaveBeenCalledWith({
+      _id: idValido,
+      usuario: mocks.USUARIO_ID
+    });
   });
 
   it('responde 400 cuando el id no tiene formato valido', async () => {
@@ -211,11 +251,11 @@ describe('DELETE /api/lista-compra/:id', () => {
 
     expect(res.status).toBe(400);
     expect(res.body).toEqual({ error: 'El id del producto no es valido' });
-    expect(ListaCompra.findByIdAndDelete).not.toHaveBeenCalled();
+    expect(ListaCompra.findOneAndDelete).not.toHaveBeenCalled();
   });
 
   it('responde 404 cuando el producto no existe', async () => {
-    ListaCompra.findByIdAndDelete.mockResolvedValue(null);
+    ListaCompra.findOneAndDelete.mockResolvedValue(null);
 
     const res = await request(app).delete(`/api/lista-compra/${idValido}`);
 
@@ -224,7 +264,7 @@ describe('DELETE /api/lista-compra/:id', () => {
   });
 
   it('responde 500 con mensaje JSON cuando falla la base de datos', async () => {
-    ListaCompra.findByIdAndDelete.mockRejectedValueOnce(new Error('conexion con la base de datos perdida'));
+    ListaCompra.findOneAndDelete.mockRejectedValueOnce(new Error('conexion con la base de datos perdida'));
 
     const res = await request(app).delete(`/api/lista-compra/${idValido}`);
 

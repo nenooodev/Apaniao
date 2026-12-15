@@ -17,7 +17,9 @@ async function peticion(url, opciones, mensajePorDefecto) {
   let res;
 
   try {
-    res = opciones ? await fetch(url, opciones) : await fetch(url);
+    res = opciones
+      ? await fetch(url, { ...opciones, credentials: 'include' })
+      : await fetch(url, { credentials: 'include' });
   } catch {
     throw new Error('No se pudo conectar con el servidor.');
   }

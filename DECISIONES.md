@@ -108,3 +108,9 @@ Aarón eligió (1) `POST /api/users/me/alergias` con `{ alergeno }` y `DELETE /a
 
 Ayuda de la IA: presentó tres alternativas por decisión, recomendó la opción A en todas y aplicó TDD; añadió `enum` y validación de duplicados al modelo `User` como defensa en profundidad. La interfaz muestra etiquetas legibles, oculta del selector los alérgenos ya añadidos y resincroniza el store con la respuesta del servidor.
 
+## 2026-12-15 · #105/#101/#102/#117 · Aislamiento de la lista de la compra
+
+Aarón confirmó las cinco opciones A: (1) añadir `usuario` (ObjectId con `ref: 'User'` e índice) a cada producto de la colección plana, conservando el formato `{ productos }` y el frontend; (2) declarar la referencia sin `populate`, porque devolver datos del usuario en cada producto sería una filtración innecesaria en una consulta privada; (3) responder `404` en PATCH/DELETE de productos ajenos, para no revelar si existen, usando `findOneAndUpdate`/`findOneAndDelete` con `{ _id, usuario: req.user._id }`; (4) `origen` opcional con `default: 'manual'` para cumplir #101 sin tocar la interfaz; y (5) demostrar el aislamiento con un test de integración con dos cuentas reales y MongoDB temporal, descartando la demo E2E por ahora en favor de rapidez y cierre. El dueño siempre se toma de la sesión mediante lista blanca en el `POST`, de modo que un `usuario` inyectado en el cuerpo se ignora.
+
+Ayuda de la IA: presentó alternativas para cada decisión, recomendó la A y aplicó TDD rojo→verde. La verificación con dos agentes cubre vista propia, huérfanos invisibles, 404 sin modificación del documento ajeno, 401 sin sesión, inyección de dueño ignorada y persistencia de `comprado`. Se usó el alias `'ObjectId'` en el esquema para no romper el mock de `mongoose` del test de health. Sin commit ni push: Aarón revisa el slice.
+
