@@ -6,6 +6,14 @@ import {
   obtenerMe,
   refresh as refreshApi
 } from '../api/auth.js';
+import {
+  clearOfflineSession,
+  clearPendingLogout,
+  hasPendingLogout,
+  markPendingLogout,
+  readOfflineUser,
+  rememberOnlineUser
+} from './offlineShoppingList.js';
 
 /**
  * Estado global de la sesión en el cliente.
@@ -25,6 +33,8 @@ export const useAuthStore = create((set) => ({
     set({ cargando: true, error: null });
     try {
       const { user } = await registrarApi(datos);
+      clearPendingLogout();
+      rememberOnlineUser(user);
       set({ user, cargando: false });
       return user;
     } catch (err) {
@@ -37,6 +47,8 @@ export const useAuthStore = create((set) => ({
     set({ cargando: true, error: null });
     try {
       const { user } = await loginApi(datos);
+      clearPendingLogout();
+      rememberOnlineUser(user);
       set({ user, cargando: false });
       return user;
     } catch (err) {
@@ -49,33 +61,55 @@ export const useAuthStore = create((set) => ({
     set({ cargando: true, error: null });
     try {
       await logoutApi();
+      clearPendingLogout();
     } catch {
-      // Aunque el servidor no responda, la sesión local se cierra igual.
+      // La cookie httpOnly sigue viva si el servidor no recibió el logout.
+      markPendingLogout();
     }
+    clearOfflineSession();
     set({ user: null, cargando: false });
   },
 
   restaurarSesion: async () => {
+    if (hasPendingLogout()) {
+      try {
+        await logoutApi();
+        clearPendingLogout();
+      } catch {
+        // Hasta poder cerrar la cookie con el servidor, no restaurar /me.
+      }
+      set({ user: null, iniciando: false });
+      return;
+    }
     const primero = await obtenerMe();
     if (primero.status === 200 && primero.user) {
+      rememberOnlineUser(primero.user);
       set({ user: primero.user, iniciando: false });
       return;
     }
+    if (primero.status === 0) {
+      set({ user: readOfflineUser(), iniciando: false });
+      return;
+    }
     if (primero.status !== 401) {
+      if (primero.status === 403) clearOfflineSession();
       set({ iniciando: false });
       return;
     }
     try {
       await refreshApi();
     } catch {
+      clearOfflineSession();
       set({ user: null, iniciando: false });
       return;
     }
     const segundo = await obtenerMe();
     if (segundo.status === 200 && segundo.user) {
+      rememberOnlineUser(segundo.user);
       set({ user: segundo.user, iniciando: false });
       return;
     }
+    clearOfflineSession();
     set({ user: null, iniciando: false });
   }
 }));

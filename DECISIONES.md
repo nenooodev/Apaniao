@@ -97,3 +97,15 @@ Ayuda de la IA: comparó login, datos locales y lista compartida, identificó el
 Antonio eligió un endpoint que entrega un token CSRF ligado a la sesión para proteger los cambios en la lista de la compra. Acepta una petición adicional porque el coste es pequeño para Apañao y prefiere evitar almacenamiento nuevo y la complejidad de una cookie adicional. El JWT identifica al usuario; el token CSRF se envía en `X-CSRF-Token` con POST, PATCH y DELETE. Esta decisión no extiende la protección a otros módulos.
 
 Ayuda de la IA: explicó que CORS y la cookie JWT por sí solos no evitan los cambios iniciados desde otra web, y comparó token por endpoint, almacenamiento de tokens en servidor y cookie adicional.
+
+## 2026-12-15 · #183 · Icono y alcance de la PWA
+
+Antonio eligió una fiambrera de formas sólidas y pocos detalles para el icono instalable, porque debe funcionar como logo reconocible en móvil y no como ilustración. Descartó una olla y una fiambrera ilustrada. Eligió una sola issue y PR para la instalación y la lectura offline de la última lista personal; la copia será de solo lectura y no mostrará datos de otra cuenta.
+
+Ayuda de la IA: comparó la legibilidad a tamaños pequeños y el coste de dividir la entrega en dos issues frente a mantenerla en una.
+
+## 2026-12-15 · #183 · Identidad y copia offline por cuenta
+
+Antonio eligió guardar la última lista en almacenamiento local separada por cuenta, por ser simple y funcional. La identidad mínima de la última sesión online se conserva al cerrar la app sin salir; al pulsar «Salir» o iniciar sesión con otra cuenta se borra la copia anterior. Un fallo de conexión permite recuperar solo esa identidad local, nunca un `401` o una denegación explícita. No se guardan roles, email ni credenciales como identidad offline; no concede permisos ante la API. Esta protección no sustituye al bloqueo del dispositivo: alguien con acceso a un móvil desbloqueado podría leer el almacenamiento local.
+
+Ayuda de la IA: distinguió caché pública del Service Worker y copia privada por cuenta, y comparó un PIN adicional con la solución local elegida.
