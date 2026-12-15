@@ -12,6 +12,7 @@ vi.mock('mongoose', () => {
     this.pre = vi.fn();
     this.methods = {};
   });
+  Schema.Types = { ObjectId: String };
   return {
     default: { connection, Schema, model: vi.fn() },
     connection
