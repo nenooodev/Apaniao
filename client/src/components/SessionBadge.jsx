@@ -23,6 +23,12 @@ export default function SessionBadge() {
         account_circle
       </span>
       <span className="session-badge__name">{user.nombre}</span>
+      <a className="session-badge__perfil" href="/perfil">
+        <span className="material-symbols-outlined" aria-hidden="true">
+          person
+        </span>
+        <span>Mi perfil</span>
+      </a>
       {user.rol === 'admin' && (
         <a className="session-badge__admin" href="/admin">
           <span className="material-symbols-outlined" aria-hidden="true">

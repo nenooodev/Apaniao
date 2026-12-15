@@ -15,7 +15,8 @@
   font-weight: 600;
 }
 
-.session-badge__admin {
+.session-badge__admin,
+.session-badge__perfil {
   display: inline-flex;
   align-items: center;
   gap: 4px;

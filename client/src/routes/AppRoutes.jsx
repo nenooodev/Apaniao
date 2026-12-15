@@ -4,6 +4,7 @@ import Login from '../pages/Login.jsx';
 import Register from '../pages/Register.jsx';
 import ShoppingListPage from '../pages/ShoppingList.jsx';
 import Status from '../pages/Status.jsx';
+import PerfilPage from '../pages/Perfil.jsx';
 import Admin from '../pages/Admin.jsx';
 import AdminRoute from './AdminRoute.jsx';
 import GuestRoute from './GuestRoute.jsx';
@@ -41,6 +42,14 @@ export default function AppRoutes() {
         element={
           <PrivateRoute>
             <ShoppingListPage />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/perfil"
+        element={
+          <PrivateRoute>
+            <PerfilPage />
           </PrivateRoute>
         }
       />

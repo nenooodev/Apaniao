@@ -1,0 +1,94 @@
+.perfil-page {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-lg, 24px) var(--space-md, 16px);
+}
+
+.perfil-card {
+  width: min(100%, 480px);
+  padding: 24px;
+  border-radius: var(--radius-lg, 16px);
+  background: var(--surface);
+  color: var(--on-surface);
+}
+
+.perfil-title {
+  margin: 0 0 16px;
+  font-size: 24px;
+}
+
+.perfil-subtitle {
+  margin: 24px 0 8px;
+  font-size: 16px;
+}
+
+.perfil-error {
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--error-container, #ffe0e0);
+  color: var(--on-error-container, #8b0000);
+}
+
+.perfil-form {
+  display: grid;
+  gap: 16px;
+}
+
+.perfil-field {
+  display: grid;
+  gap: 6px;
+}
+
+.perfil-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.perfil-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--outline, #767676);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--on-surface);
+  font: inherit;
+}
+
+.perfil-submit {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: var(--radius-full, 999px);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.perfil-submit:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.perfil-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.perfil-chip {
+  padding: 4px 12px;
+  border-radius: var(--radius-full, 999px);
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+  font-size: 13px;
+}
+
+.perfil-empty {
+  margin: 0;
+  font-size: 14px;
+  opacity: 0.8;
+}

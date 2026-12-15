@@ -84,3 +84,21 @@ Manu eligió tres acciones administrativas (listar usuarios, cambiar rol entre `
 
 Ayuda de la IA: comparó soft-disable vs borrado físico vs CRUD ampliado y planteó la semántica de `activo` en el flujo de autenticación.
 
+## 2026-12-15 · #59/#81 · Contrato de perfil
+
+Aarón eligió crear `GET` y `PUT /api/users/me` para consultar y editar el perfil, y dejar `GET /api/auth/me` únicamente para restaurar la sesión. Motivo: cumple el contrato de las issues y separa autenticación de gestión de perfil sin editar los ficheros de Afri (`routes/auth.js`, `controllers/auth.js`). Consideró ampliar `auth/me` con `PUT` y un alias que delegara, descartados por mezclar responsabilidades y acoplar módulos.
+
+Ayuda de la IA: revisó el diff del PR #180 y confirmó que `me` sigue intacto y que `autenticar` ya rechaza cuentas desactivadas, por lo que las rutas nuevas heredan esa protección.
+
+## 2026-12-15 · #105 · Documentos huérfanos de la lista
+
+Aarón eligió no migrar ni borrar los documentos antiguos de `listaCompra` sin usuario: las consultas filtrarán siempre por `usuario: req.user._id`, de modo que esos documentos queden inaccesibles. Motivo: cumple #105 sin asignar datos a una cuenta equivocada ni tocar persistencia. Consideró borrarlos y asignarlos a una cuenta semilla, descartados por ser destructivos y por riesgo de mostrar datos ajenos.
+
+Ayuda de la IA: comprobará con un test de dos cuentas que ningún documento sin dueño aparece en la lista.
+
+## 2026-12-15 · #81 · Sincronización de la cabecera
+
+Aarón eligió añadir una acción `actualizarPerfil` en `authStore` que guarda el usuario devuelto por `PUT /api/users/me`, para que `SessionBadge` muestre el nombre nuevo al instante y mantener una única fuente de verdad. Consideró estado local en la página más un refetch de `/api/auth/me`, descartado por dos fuentes de verdad y riesgo de desincronización.
+
+Ayuda de la IA: verificó que el PR #180 no tocó el store y que el enlace de administración de Manu debe conservarse.
+
