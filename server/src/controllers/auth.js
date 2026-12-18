@@ -2,25 +2,33 @@ import jwt from 'jsonwebtoken';
 import { config } from '../config/env.js';
 import User from '../models/User.js';
 
-function setAuthCookies(res, accessToken, refreshToken) {
+function opcionesCookie() {
   const isProd = process.env.NODE_ENV === 'production';
-  res.cookie('accessToken', accessToken, {
+  return {
     httpOnly: true,
     secure: isProd,
-    sameSite: 'lax',
+    // Entre dominios distintos (Vercel -> Render) el navegador solo envia
+    // las cookies con SameSite=None; Secure.
+    sameSite: isProd ? 'none' : 'lax',
+  };
+}
+
+function setAuthCookies(res, accessToken, refreshToken) {
+  const opciones = opcionesCookie();
+  res.cookie('accessToken', accessToken, {
+    ...opciones,
     maxAge: 15 * 60 * 1000, // 15 min
   });
   res.cookie('refreshToken', refreshToken, {
-    httpOnly: true,
-    secure: isProd,
-    sameSite: 'lax',
+    ...opciones,
     maxAge: 7 * 24 * 60 * 60 * 1000, // 7 días
   });
 }
 
 function clearAuthCookies(res) {
-  res.clearCookie('accessToken', { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax' });
-  res.clearCookie('refreshToken', { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax' });
+  const opciones = opcionesCookie();
+  res.clearCookie('accessToken', opciones);
+  res.clearCookie('refreshToken', opciones);
 }
 
 export async function registrar(req, res) {

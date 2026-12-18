@@ -1,4 +1,6 @@
-const AUTH_URL = '/api/auth';
+import { apiUrl } from './apiUrl.js';
+
+const AUTH_URL = apiUrl('/api/auth');
 
 async function leerJson(res) {
   try {

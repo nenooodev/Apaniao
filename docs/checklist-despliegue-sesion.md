@@ -16,19 +16,24 @@ Configurar en el panel del proveedor, nunca en el repo:
 | `JWT_ACCESS_TTL` | Caducidad del access token | `15m` |
 | `JWT_REFRESH_TTL` | Caducidad del refresh token | `7d` |
 | `PORT` | Puerto de escucha | el que asigne el proveedor |
+| `NODE_ENV` | Modo producción (cookies `Secure; SameSite=None`) | `production` |
+| `WEB_ORIGIN` | Origen del front en Vercel para CORS con credenciales | `https://tu-front.vercel.app` |
 
 `server/.env.example` documenta los nombres; no poner valores reales ahí.
 
 ## 2. Frontend y cookies entre dominios (decisión de despliegue)
 
-- Hoy el cliente llama a rutas relativas (`/api/...`): en desarrollo las
-  sirve el proxy de Vite a `127.0.0.1:3000`; en producción eso solo
-  funciona con mismo origen o con un rewrite/proxy hacia el backend.
-- Si frontend (Vercel) y backend (Render) van en dominios distintos,
-  hay que revisar **CORS con credenciales** y las cookies
-  (`SameSite=None; Secure` en ese caso): con `SameSite=Lax` el navegador
-  puede no enviar la sesión en `fetch` entre sitios y el login no se
-  restauraría al recargar. Es el punto a cerrar en #124–#128 (despliegue).
+- El cliente usa `VITE_APP_API` como base de todas las rutas `/api/...`
+  (`client/src/api/apiUrl.js`). Sin la variable, las rutas son relativas y las
+  sirve el proxy de Vite a `127.0.0.1:3000`; en Vercel hay que definirla con la
+  URL de Render, p. ej. `VITE_APP_API=https://apaniao.onrender.com`.
+- Con frontend (Vercel) y backend (Render) en dominios distintos, el backend
+  ya está preparado: `server/src/middlewares/cors.js` autoriza solo el origen
+  exacto de `WEB_ORIGIN` con `Access-Control-Allow-Credentials` (y responde los
+  preflight `OPTIONS` con 204); `server/src/controllers/auth.js` emite y limpia
+  las cookies con `SameSite=None; Secure` cuando `NODE_ENV=production` (en
+  desarrollo siguen `SameSite=Lax`). Queda verificar el flujo completo en el
+  despliegue real (#124–#128).
 
 ## 3. Evidencia a recoger cuando exista la URL desplegada
 

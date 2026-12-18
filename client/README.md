@@ -92,6 +92,24 @@ npm run preview # Previsualiza la build de producción
 
 > El despliegue del frontend se realizará en **Vercel** (plan gratuito).
 
+## API y despliegue (Vercel + Render)
+
+El cliente habla con la API a través de `src/api/apiUrl.js`, que antepone la
+variable de entorno `VITE_APP_API` a cada ruta `/api/...`:
+
+- **Desarrollo y tests:** sin `VITE_APP_API` las rutas quedan relativas y las
+  sirve el proxy de Vite hacia `127.0.0.1:3000` (`vite.config.js`).
+- **Producción:** define `VITE_APP_API=https://apaniao.onrender.com` en
+  *Vercel → Settings → Environment Variables*. Vite la incrusta en el build, así
+  que un cambio de valor exige volver a desplegar.
+- `client/.env.example` documenta la variable; `.env` no se versiona.
+- El valor es público: cualquiera puede leerlo en el bundle. Los secretos
+  reales van solo en el backend.
+
+El backend debe permitir ese origen con CORS y credenciales y emitir las
+cookies de sesión con `SameSite=None; Secure`; sin eso el navegador no envía la
+sesión entre `vercel.app` y `onrender.com`.
+
 ## PWA y lista de la compra sin conexión (#183)
 
 La build de producción incluye `manifest.webmanifest`, iconos de fiambrera y un

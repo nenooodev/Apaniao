@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
 
@@ -367,5 +367,65 @@ describe('POST /api/auth/logout', () => {
 
     expect(res.status).toBe(401);
     expect(res.body).toEqual({ error: 'No autenticado' });
+  });
+});
+
+describe('cookies de sesión en producción', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('emite las cookies con SameSite=None y Secure para dominios distintos', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    const user = crearUsuario();
+    prepararUsuarioExistente(user);
+
+    const res = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'afri@example.com', password: 'secreto123' });
+
+    expect(res.status).toBe(200);
+    const cookies = cookiesDe(res);
+    expect(cookies).toHaveLength(2);
+    for (const cookie of cookies) {
+      expect(cookie).toContain('HttpOnly');
+      expect(cookie).toContain('Secure');
+      expect(cookie).toContain('SameSite=None');
+    }
+  });
+
+  it('limpia las cookies con SameSite=None y Secure en producción', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    const user = crearUsuario();
+    prepararUsuarioExistente(user);
+
+    const res = await request(app)
+      .post('/api/auth/logout')
+      .set('Cookie', `accessToken=${accessToken(user)}`);
+
+    expect(res.status).toBe(200);
+    const cookies = cookiesDe(res);
+    expect(cookies).toHaveLength(2);
+    for (const cookie of cookies) {
+      expect(cookie).toContain('HttpOnly');
+      expect(cookie).toContain('Secure');
+      expect(cookie).toContain('SameSite=None');
+    }
+  });
+
+  it('mantiene SameSite=Lax sin Secure fuera de producción', async () => {
+    vi.stubEnv('NODE_ENV', 'test');
+    const user = crearUsuario();
+    prepararUsuarioExistente(user);
+
+    const res = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'afri@example.com', password: 'secreto123' });
+
+    expect(res.status).toBe(200);
+    for (const cookie of cookiesDe(res)) {
+      expect(cookie).toContain('SameSite=Lax');
+      expect(cookie).not.toContain('Secure');
+    }
   });
 });

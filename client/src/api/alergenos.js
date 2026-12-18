@@ -1,5 +1,7 @@
-const CATALOGO_URL = '/api/alergenos';
-const ALERGIAS_URL = '/api/users/me/alergias';
+import { apiUrl } from './apiUrl.js';
+
+const CATALOGO_URL = apiUrl('/api/alergenos');
+const ALERGIAS_URL = apiUrl('/api/users/me/alergias');
 
 async function leerJson(res) {
   try {

@@ -1,4 +1,6 @@
-const LISTA_COMPRA_URL = '/api/lista-compra';
+import { apiUrl } from './apiUrl.js';
+
+const LISTA_COMPRA_URL = apiUrl('/api/lista-compra');
 const CSRF_URL = `${LISTA_COMPRA_URL}/csrf`;
 
 async function leerJson(res) {
