@@ -1,4 +1,6 @@
-const PERFIL_URL = '/api/users/me';
+import { apiUrl } from './apiUrl.js';
+
+const PERFIL_URL = apiUrl('/api/users/me');
 
 async function leerJson(res) {
   try {

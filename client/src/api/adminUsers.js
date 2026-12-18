@@ -1,4 +1,6 @@
-const ADMIN_URL = '/api/admin/users';
+import { apiUrl } from './apiUrl.js';
+
+const ADMIN_URL = apiUrl('/api/admin/users');
 
 async function leerJson(res) {
   try {

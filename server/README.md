@@ -103,3 +103,17 @@ npm install     # Instala dependencias
 npm run dev     # Entorno de desarrollo (node --watch)
 npm start       # Arranca el servidor en producción
 ```
+
+## Despliegue (Render) y CORS
+
+Con el frontend en Vercel y la API en Render (dominios distintos), define en
+Render:
+
+- `NODE_ENV=production`: activa `Secure` y `SameSite=None` en las cookies de
+  sesión para que el navegador las envíe entre sitios.
+- `WEB_ORIGIN=https://<tu-dominio>.vercel.app`: único origen autorizado por el
+  middleware `src/middlewares/cors.js` (con `Access-Control-Allow-Credentials`).
+  Si falta o no coincide, la API responde sin cabeceras CORS y el navegador
+  bloquea la petición.
+- `MONGODB_URI`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ACCESS_TTL`,
+  `JWT_REFRESH_TTL` según `.env.example`.
